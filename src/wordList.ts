@@ -37,10 +37,10 @@ function bindRows(rowsList: HTMLUListElement, openWord: WordListOptions["openWor
   }
   rowsList.querySelectorAll<HTMLButtonElement>("[data-word]").forEach(btn => {
     btn.onpointerenter = event => { if (event.pointerType !== "touch") highlightRow(btn); };
-    btn.onfocus = () => { if (btn.matches(":focus-visible")) highlightRow(btn); };
+    btn.onfocus = () => highlightRow(btn);
     btn.onclick = () => openWord(btn.dataset.word!, btn.id);
   });
-  rowsList.onpointerleave = () => highlightRow(rowsList.querySelector("button:focus-visible"));
+  rowsList.onpointerleave = () => highlightRow(rowsList.querySelector("button:focus"));
   rowsList.addEventListener("focusout", event => {
     if (!rowsList.contains(event.relatedTarget as Node | null))
       highlightRow(matchMedia("(hover: hover)").matches ? rowsList.querySelector("button:hover") : null);

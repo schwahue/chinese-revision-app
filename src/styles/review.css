@@ -35,7 +35,7 @@
     transition: color 140ms ease-out;
   }
   .reader.arriving {
-    animation: next-sentence 180ms ease-out;
+    animation: next-sentence 220ms ease-out;
   }
 }
 @keyframes next-sentence {

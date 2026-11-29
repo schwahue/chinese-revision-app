@@ -256,6 +256,27 @@ test("the Chinese font preview paints over the previous typeface and keeps pinyi
   await expect(hanzi).toHaveAttribute("data-circular-paint", "");
   expect(await pausePaint()).toBe(420);
   await expect(hanzi).toHaveCSS("font-family", /Study Song/);
+  const crossingTime = await hanzi.evaluate(element => {
+    const paint = element.getAnimations().find(a => a instanceof CSSAnimation && a.animationName === "circular-paint")!;
+    const text = element.firstChild!;
+    function timeAtCharacter(index: number) {
+      const range = document.createRange();
+      range.setStart(text, index);
+      range.setEnd(text, index + 1);
+      const { x, y, width, height } = range.getBoundingClientRect();
+      for (let ms = 0; ms <= 420; ms += 5) {
+        paint.currentTime = ms;
+        if (document.elementFromPoint(x + width / 2, y + height / 2) === element) return ms;
+      }
+      throw new Error("Font reveal never reached the character");
+    }
+    const first = timeAtCharacter(0);
+    const last = timeAtCharacter(text.textContent!.length - 1);
+    paint.currentTime = 210;
+    return last - first;
+  });
+  expect(crossingTime).toBeGreaterThanOrEqual(180);
+  expect(crossingTime).toBeLessThanOrEqual(220);
   await expect(previous).toHaveCSS("font-family", /Study Hei/);
   await expect(previous).toHaveText(sample);
   expect(await pinyin.boundingBox()).toEqual(pinyinPosition);

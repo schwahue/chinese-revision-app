@@ -23,7 +23,7 @@ test("the theme reveal starts at the button and keeps the selected bank level", 
     .toBe(`${box.x + box.width / 2}px ${box.y + box.height / 2}px`);
   const paintDuration = () => page.evaluate(() => document.getAnimations().find(animation =>
     animation instanceof CSSAnimation && animation.animationName === "circular-paint")?.effect?.getTiming().duration);
-  await expect.poll(paintDuration).toBe(420);
+  await expect.poll(paintDuration).toBe(500);
   await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished)));
   await page.emulateMedia({ reducedMotion: "reduce" });
   const light = header.getByRole("button", { name: "Switch to light mode" });

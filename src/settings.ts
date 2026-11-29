@@ -13,7 +13,6 @@ export function initSettings(onReturn: () => void, onLeaveStudy: () => void) {
   const themeButton = el("theme");
   const fontControl = el("han-font") as HTMLSelectElement;
   const previewText = el("font-preview-hanzi");
-  const preview = previewText.closest<HTMLElement>(".font-preview")!;
   const toast = el("settings-toast");
   const status = el("settings-status");
   const dismiss = el("dismiss-settings-toast");
@@ -82,12 +81,12 @@ export function initSettings(onReturn: () => void, onLeaveStudy: () => void) {
     const pinned = outgoing.getBoundingClientRect();
     outgoing.style.left = `${bounds.left - pinned.left}px`;
     outgoing.style.top = `${bounds.top - pinned.top}px`;
-    finishReveal = paintElement(settingsButton, incoming, () => {
+    finishReveal = paintElement(incoming, () => {
       finishReveal = undefined;
       outgoing.removeAttribute("data-reveal-outgoing");
       outgoing.style.cssText = outgoingStyle;
       outgoing.inert = false;
-    }, "viewport");
+    }, settingsButton);
   }
   function closeSettings() {
     if (returningToStudy) return;
@@ -182,7 +181,7 @@ export function initSettings(onReturn: () => void, onLeaveStudy: () => void) {
       else finish();
     };
     const reveal = () => {
-      if (previous.isConnected) cancelPaint = paintElement(fontControl, previewText, finish, preview);
+      if (previous.isConnected) cancelPaint = paintElement(previewText, finish);
     };
     const face = `${fontSize} ${fontFamily}`;
     void document.fonts.load(face, sample).then(reveal, () => {

@@ -21,7 +21,10 @@
     mix-blend-mode: normal;
     animation: none;
   }
-  ::view-transition-new(root) { animation: var(--circular-paint); }
+  ::view-transition-new(root) {
+    animation: var(--circular-paint);
+    animation-duration: 500ms;
+  }
   @keyframes circular-paint {
     from { clip-path: circle(0 at var(--reveal-origin)); }
     to { clip-path: circle(var(--reveal-radius) at var(--reveal-origin)); }
@@ -70,12 +73,20 @@
   --preview-reading: #d0e1d6;
 }
 .font-preview p { margin: 0; }
-.font-preview-hanzi { display: grid; grid-template-columns: minmax(0, 1fr); }
+.font-preview-hanzi {
+  display: grid;
+  justify-self: center;
+  max-width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
 .font-preview-hanzi p { grid-area: 1 / 1; background: var(--tint); }
 .font-preview [lang="zh-Hans"] { font-size: clamp(1.5rem, 6vw, 2.25rem); line-height: 1.4; }
 .font-preview [lang="zh-Latn"] { position: relative; z-index: 2; color: var(--preview-reading); }
 @media (prefers-reduced-motion: no-preference) {
   .font-preview-hanzi [data-circular-paint] {
+    /* Size the circle to the lettering so the sweep spends about 200ms crossing it. */
+    --reveal-origin: left center;
+    --reveal-radius: 175%;
     z-index: 1;
     animation: var(--circular-paint), font-preview-wash var(--circular-paint-duration) ease-in-out both;
   }

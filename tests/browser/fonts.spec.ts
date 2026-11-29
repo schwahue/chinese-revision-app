@@ -243,33 +243,36 @@ test("the Chinese font preview paints over the previous typeface and keeps pinyi
 
   await font.selectOption("song");
   const pausePaint = () => hanzi.evaluate(element => {
-    const animations = element.getAnimations().filter(animation => animation instanceof CSSAnimation);
-    const paint = animations.find(animation => animation.animationName === "circular-paint");
-    const wash = animations.find(animation => animation.animationName === "font-preview-wash");
-    if (!paint || !wash) return null;
-    for (const animation of [paint, wash]) {
-      animation.pause();
-      animation.currentTime = 410;
-    }
+    const [paint] = element.getAnimations();
+    if (!(paint instanceof CSSAnimation) || paint.animationName !== "font-preview-reveal") return null;
+    paint.pause();
+    paint.currentTime = 375;
     return paint.effect?.getTiming().duration;
   });
   await expect(hanzi).toHaveAttribute("data-circular-paint", "");
-  expect(await pausePaint()).toBe(820);
+  expect(await pausePaint()).toBe(750);
   const control = (await font.boundingBox())!;
   const sampleBox = (await hanzi.boundingBox())!;
   const origin = await hanzi.evaluate(element => element.style.getPropertyValue("--reveal-origin").split(" ").map(parseFloat));
   expect(origin[0] + sampleBox.x).toBeCloseTo(control.x + control.width / 2, 2);
   expect(origin[1] + sampleBox.y).toBeCloseTo(control.y + control.height / 2, 2);
+  const card = (await page.locator(".appearance-controls").boundingBox())!;
+  const radius = await hanzi.evaluate(element => parseFloat(element.style.getPropertyValue("--reveal-radius")));
+  for (const x of [card.x, card.x + card.width]) {
+    for (const y of [card.y, card.y + card.height]) {
+      expect(radius).toBeGreaterThanOrEqual(Math.hypot(x - control.x - control.width / 2, y - control.y - control.height / 2));
+    }
+  }
   await expect(hanzi).toHaveCSS("font-family", /Study Song/);
   const crossingTime = await hanzi.evaluate(element => {
-    const paint = element.getAnimations().find(a => a instanceof CSSAnimation && a.animationName === "circular-paint")!;
+    const [paint] = element.getAnimations();
     const text = element.firstChild!;
     function timeAtCharacter(index: number) {
       const range = document.createRange();
       range.setStart(text, index);
       range.setEnd(text, index + 1);
       const { x, y, width, height } = range.getBoundingClientRect();
-      for (let ms = 0; ms <= 820; ms += 5) {
+      for (let ms = 0; ms <= 750; ms += 5) {
         paint.currentTime = ms;
         if (document.elementFromPoint(x + width / 2, y + height / 2) === element) return ms;
       }
@@ -277,11 +280,11 @@ test("the Chinese font preview paints over the previous typeface and keeps pinyi
     }
     const first = timeAtCharacter(0);
     const last = timeAtCharacter(text.textContent!.length - 1);
-    paint.currentTime = 410;
+    paint.currentTime = 375;
     return first - last; // The selector is above the right end of the sample.
   });
-  expect(crossingTime).toBeGreaterThanOrEqual(280);
-  expect(crossingTime).toBeLessThanOrEqual(350);
+  expect(crossingTime).toBeGreaterThanOrEqual(265);
+  expect(crossingTime).toBeLessThanOrEqual(305);
   await expect(previous).toHaveCSS("font-family", /Study Hei/);
   await expect(previous).toHaveText(sample);
   expect(await pinyin.boundingBox()).toEqual(pinyinPosition);
@@ -290,7 +293,7 @@ test("the Chinese font preview paints over the previous typeface and keeps pinyi
 
   await font.selectOption("hei");
   await expect(hanzi).toHaveAttribute("data-circular-paint", "");
-  expect(await pausePaint()).toBe(820);
+  expect(await pausePaint()).toBe(750);
   await expect(hanzi).toHaveCSS("font-family", /Study Hei/);
   await expect(previous).toHaveCount(1);
   await expect(previous).toHaveCSS("font-family", /Study Song/);

@@ -15,7 +15,8 @@ export function paintElement(target: HTMLElement, onFinish: () => void, trigger:
   setPaintCircle(trigger, target, target.getBoundingClientRect(), coverage?.getBoundingClientRect());
   target.setAttribute("data-circular-paint", "");
   const animation = target.getAnimations().find(
-    animation => animation instanceof CSSAnimation && animation.animationName === "circular-paint",
+    animation => animation instanceof CSSAnimation &&
+      (animation.animationName === "circular-paint" || animation.animationName === "font-preview-reveal"),
   );
 
   function finish() {

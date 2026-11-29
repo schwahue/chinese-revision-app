@@ -44,11 +44,15 @@
 .settings-page h2 { margin: 0 0 .65rem; font-size: 1rem; color: var(--muted); }
 .source-credits { color: var(--jade); font-size: .9rem; }
 .appearance-controls {
+  isolation: isolate;
+  overflow: clip;
   padding: clamp(1rem, 3vw, 1.5rem);
   border: 1px solid var(--line);
   border-radius: 1rem;
 }
 .setting-row {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -56,7 +60,6 @@
   font-weight: 600;
 }
 .font-preview {
-  --preview-wash: #b9d29d;
   --preview-reading: #45543f;
   display: grid;
   gap: .3rem;
@@ -65,11 +68,8 @@
   border-radius: .7rem;
   background: var(--tint);
   text-align: center;
-  overflow: clip;
-  isolation: isolate;
 }
 :root[data-theme="dark"] .font-preview {
-  --preview-wash: #17654c;
   --preview-reading: #d0e1d6;
 }
 .font-preview p { margin: 0; }
@@ -83,23 +83,20 @@
 @media (prefers-reduced-motion: no-preference) {
   .font-preview-hanzi [data-circular-paint] {
     z-index: 1;
-    animation: circular-paint 820ms linear both, font-preview-wash 820ms ease-out both;
+    animation: font-preview-reveal 750ms cubic-bezier(.15,.30,.85,.70) both;
   }
-  .appearance-controls:has([data-circular-paint]) #han-font {
-    animation: font-control-glow 420ms ease-out;
-  }
-  @keyframes font-control-glow {
-    from { box-shadow: 0 0 0 2px color-mix(in srgb, var(--jade) 30%, transparent); }
-    to { box-shadow: 0 0 12px 7px transparent; }
-  }
-  @keyframes font-preview-wash {
-    0%, 55% {
-      background-color: var(--preview-wash);
-      box-shadow: 0 0 0 100vmax var(--preview-wash);
+  @keyframes font-preview-reveal {
+    from { clip-path: circle(0 at var(--reveal-origin)); }
+    from, 70% {
+      background-color: color-mix(in srgb, var(--jade) 28%, var(--tint));
+      box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--jade) 28%, transparent);
+    }
+    90%, to {
+      clip-path: circle(var(--reveal-radius) at var(--reveal-origin));
     }
     to {
       background-color: var(--tint);
-      box-shadow: 0 0 0 100vmax var(--tint);
+      box-shadow: 0 0 0 100vmax transparent;
     }
   }
 }

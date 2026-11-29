@@ -44,15 +44,11 @@
 .settings-page h2 { margin: 0 0 .65rem; font-size: 1rem; color: var(--muted); }
 .source-credits { color: var(--jade); font-size: .9rem; }
 .appearance-controls {
-  isolation: isolate;
-  overflow: clip;
   padding: clamp(1rem, 3vw, 1.5rem);
   border: 1px solid var(--line);
   border-radius: 1rem;
 }
 .setting-row {
-  position: relative;
-  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -60,6 +56,8 @@
   font-weight: 600;
 }
 .font-preview {
+  isolation: isolate;
+  overflow: clip;
   --preview-reading: #45543f;
   display: grid;
   gap: .3rem;
@@ -83,7 +81,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .font-preview-hanzi [data-circular-paint] {
     z-index: 1;
-    animation: font-preview-reveal 750ms cubic-bezier(.15,.30,.85,.70) both;
+    animation: font-preview-reveal 520ms cubic-bezier(.15,.30,.85,.70) both;
   }
   @keyframes font-preview-reveal {
     from { clip-path: circle(0 at var(--reveal-origin)); }

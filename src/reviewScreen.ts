@@ -8,7 +8,6 @@ type ReviewOptions = {
   custom?: CustomWord;
   creditedWords: string[];
   personal: boolean;
-  selected: number;
   onLookup: (prompt: Prompt) => void;
   onOpenWord: (word: string, index: number) => void;
   onNext: (prompt: Prompt) => Promise<void>;
@@ -64,7 +63,6 @@ export function renderReview(main: HTMLElement, options: ReviewOptions): ReviewV
 }
 
 function bindSentence(main: HTMLElement, heading: HTMLElement, p: Exclude<Prompt, { kind: "word" }>, options: ReviewOptions): ReviewView {
-  let selected = options.selected;
   const el = (id: string) => main.querySelector<HTMLElement>("#" + id)!;
   const tokens = p.sentence.split(" ");
   const targetIndex = tokens.indexOf(p.word);
@@ -142,8 +140,7 @@ function bindSentence(main: HTMLElement, heading: HTMLElement, p: Exclude<Prompt
     openWord(displayed);
   };
   function openWord(index: number) {
-    selected = index;
-    recordLookup(index);
+    if (tokens[index] === p.word) options.onLookup(p);
     options.onOpenWord(tokens[index], index);
   }
   let leaveTimer: number | undefined;
@@ -153,12 +150,8 @@ function bindSentence(main: HTMLElement, heading: HTMLElement, p: Exclude<Prompt
     leaveTimer = window.setTimeout(() => {
       if (!reader.isConnected || box.contains(document.activeElement)) return;
       const focused = reader.querySelector<HTMLButtonElement>("[data-index]:focus-visible");
-      selected = -1;
       showGloss(focused ? Number(focused.dataset.index) : -1);
     }, 450);
-  }
-  function recordLookup(index: number) {
-    if (tokens[index] === p.word) options.onLookup(p);
   }
   function showGloss(index: number) {
     window.clearTimeout(leaveTimer);
@@ -179,31 +172,18 @@ function bindSentence(main: HTMLElement, heading: HTMLElement, p: Exclude<Prompt
     alignLookupCue();
     if (!entry.isConnected) box.append(entry);
   }
-  showGloss(selected);
   buttons.forEach(btn => {
     const index = Number(btn.dataset.index);
-    let mousePress = false;
-    btn.onpointerdown = event => { mousePress = event.pointerType === "mouse"; };
     btn.onpointerenter = event => {
       if (event.pointerType !== "touch") showGloss(index);
     };
     btn.onfocus = () => showGloss(index);
-    btn.onclick = event => {
-      if (event.detail > 0 && mousePress) {
-        openWord(index);
-        return;
-      }
-      selected = event.detail > 0 && selected === index ? -1 : index;
-      if (selected !== -1) recordLookup(index);
-      showGloss(selected);
-      if (event.detail === 0) entry.focus();
-    };
+    btn.onclick = () => openWord(index);
   });
   area.onpointerenter = () => window.clearTimeout(leaveTimer);
   area.onpointerleave = releaseHover;
   area.addEventListener("focusout", event => {
     if (reader.isConnected && !area.contains(event.relatedTarget as Node | null) && !area.matches(":hover")) {
-      selected = -1;
       showGloss(-1);
     }
   });
@@ -211,7 +191,6 @@ function bindSentence(main: HTMLElement, heading: HTMLElement, p: Exclude<Prompt
     if (!main.closest("[hidden]") && event.key === "Escape" && displayed >= 0) {
       if (document.activeElement === entry)
         el("token-" + displayed).focus();
-      selected = -1;
       showGloss(-1);
     }
   }

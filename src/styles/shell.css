@@ -50,6 +50,7 @@
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: .04em;
+  text-decoration: none;
 }
 .brand img {
   display: block;

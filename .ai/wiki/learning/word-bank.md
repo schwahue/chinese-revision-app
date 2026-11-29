@@ -12,7 +12,7 @@ All HSK lists 1,000 numbered entries across 125 pages. Levels 1, 2 and 3 contain
 
 ## Pronunciation
 
-The Word Bank detail screen resolves pronunciation from the selected HSK entry. The speaker appears for entries with a matched human recording. The listener-tested recordings cover both 还 entries and 谁. Saved catalogue entries use the same clips in Personal. [Audio preparation](../../../docs/pronunciation.md)
+Review sentence words open the same detail screen as Word Bank rows. Both resolve pronunciation from the selected HSK entry. The speaker appears for entries with a matched human recording. The listener-tested recordings cover both 还 entries and 谁. Saved catalogue entries use the same clips in Personal. [Audio preparation](../../../docs/pronunciation.md)
 
 ## Personal words
 

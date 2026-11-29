@@ -41,8 +41,7 @@ type Screen = "capture" | "review" | "bank" | "detail" | "milestone";
 let screen: Screen = "review",
   origin: "review" | "bank" = "review";
 let editing: string | undefined;
-let selected = -1,
-  detail = "",
+let detail = "",
   listScroll = 0;
 let milestone: ReturnType<typeof advance> = null;
 let returnControl = "";
@@ -69,7 +68,8 @@ async function syncProgress(edit?: (s: Progress) => void, refresh = true) {
   });
   const previous = state;
   state = updated;
-  if (previous.prompt?.id !== state.prompt?.id) selected = -1;
+  if (screen === "detail" && origin === "review" && previous.prompt?.id !== state.prompt?.id)
+    returnControl = "";
   if (!refresh) return;
   const bankChanged = JSON.stringify(previous.myWords) !== JSON.stringify(state.myWords) ||
     JSON.stringify(previous.custom) !== JSON.stringify(state.custom);
@@ -91,7 +91,6 @@ async function syncProgress(edit?: (s: Progress) => void, refresh = true) {
 }
 function go(view: Screen, focus = true) {
   screen = view;
-  selected = -1;
   render(focus);
 }
 function resumeReview(focus = true) {
@@ -101,6 +100,11 @@ function resumeReview(focus = true) {
     go("bank", focus);
   }
 }
+el("home").onclick = event => {
+  if (isPreview || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  go("review");
+};
 el("review").onclick = () => {
   if ((screen === "bank" || screen === "capture") && bankScreen.personal && personalSession(state)) {
     void reviewMyWords();
@@ -150,12 +154,11 @@ function render(focus = false) {
       custom: state.prompt ? state.custom[state.prompt.word] : undefined,
       creditedWords: state.credited.map(displayWord),
       personal: personalSession(state),
-      selected,
       onLookup(prompt) {
         if (!state.prompt?.looked)
           void syncProgress(s => { if (s.prompt?.id === prompt.id) s.prompt.looked = true; });
       },
-      onOpenWord(word, index) { selected = index; openDetail(word, "review", "entry"); },
+      onOpenWord(word, index) { openDetail(word, "review", "token-" + index); },
       onNext: completePrompt,
       async onExtra() {
         await syncProgress(s => { if (!nextPersonal(s)) s.extraHSK = true; }, false);

@@ -43,7 +43,7 @@ Pair the panda mark with 复习 in the study header. Keep the Settings gear in t
 
 ## Interaction and motion
 
-- Hover previews a word’s definition. A mouse click on the word opens its full entry. On touchscreens, tap the word to toggle the definition and tap the definition to open the entry. The definition belongs to the same hover area as the sentence. Enter or Space moves focus from the word to its definition. Escape dismisses it. Back restores the learner’s place, or the current sentence if another tab has already advanced.
+- Hover or focus previews a word’s definition. Click, tap, or press Enter or Space on the word to open its Word Bank entry. The definition shares the sentence’s hover area and opens the same entry when activated. Escape dismisses the preview. Back returns focus to the word, or to the current sentence if another tab has already advanced.
 - Use one moving highlight for a set of related targets. Review allows a small distance-based rebound. The Word Bank moves vertically with a smaller overshoot. Rapid movement should pick up from the visible position. Respect reduced motion with immediate placement, direct theme switching and static milestone decoration.
 
 Keep the bamboo beside the prompt. Stalks fill from the base, then form a new row above the previous pair. Hide the scrollbar and bring new growth into view within the sidebar so the sentence stays still. Leaves appear at the third and fifth segments. Reduced motion shows the earned segment immediately.

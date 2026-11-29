@@ -49,6 +49,12 @@ test("the Word Bank matches all 1,000 numbered HSK 3.0 items through Level 3", (
     "c2ea2a39716b93b49dce823a5223800de50b3249ad074e859481ed150d435b69");
 });
 
+test("every catalogue entry has a usage example", () => {
+  for (const key of Object.keys(words)) {
+    assert.ok(words[key].usage, `Missing usage for ${key}`);
+  }
+});
+
 test("every entry has contextual practice and every Chinese token opens the correct entry", () => {
   const lines = [...targets.flatMap(w => words[w].examples), ...contexts];
   assert.equal(new Set(lines).size, lines.length);
@@ -80,6 +86,7 @@ test("every pilot target has a syllabus entry, two tokenised examples and comple
       assert.ok(tokens.includes(w));
       for (const t of tokens.filter((t) => /\p{Script=Han}/u.test(t))) {
         assert.ok(words[t]?.pinyin && words[t].meaning && words[t].usage, t);
+        assert.ok(words[t].tip?.trim(), t);
       }
     }
   }
@@ -139,10 +146,9 @@ test("a delayed visit keeps the new day's credits and compares due dates on the 
   assert.equal(s.day, localDay(day(2)));
 });
 
-test("every entry has complete writing steps and curated entries keep their recall cues", async () => {
+test("every entry has complete writing steps", async () => {
   const { default: { characters } } = await import("../data/characters.json", { with: { type: "json" } });
-  for (const [word, entry] of Object.entries(words)) {
-    if (entry.usage) assert.ok(entry.tip.trim(), word);
+  for (const word of Object.keys(words)) {
     for (const c of label(word)) {
       const guide = characters[c];
       assert.ok(guide?.radical && guide.structure && guide.strokes.length, c);

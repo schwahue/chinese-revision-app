@@ -1,5 +1,5 @@
 import { characterAssetPath } from "./src/characterAssetPath.ts";
-import { defineConfig } from "vite";
+import { defineConfig, type PreviewServer, type ViteDevServer } from "vite";
 import dataset from "./data/characters.json" with { type: "json" };
 import recordingSources from "./public/pronunciation-sources.json" with { type: "json" };
 
@@ -9,9 +9,24 @@ const guides = new Map(Object.entries(dataset.characters).map(([character, guide
   JSON.stringify({ ...guide, notice: dataset.notice }),
 ]));
 
+// Match the directory redirect used by static hosting before Vite's SPA fallback.
+function serveRevision(server: ViteDevServer | PreviewServer) {
+  server.middlewares.use((request, response, next) => {
+    const [path, query] = (request.url ?? "").split(/\?(.*)/s);
+    if (path !== server.config.base + "revision") return next();
+    response.writeHead(302, { Location: "revision/" + (query ? "?" + query : "") });
+    response.end();
+  });
+}
+
 export default defineConfig({
+  build: { rollupOptions: { input: ["index.html", "revision/index.html"] } },
   define: { __PRONUNCIATION_KEYS__: JSON.stringify(Object.keys(recordingSources)) },
   plugins: [{
+    name: "revision-directory",
+    configureServer: serveRevision,
+    configurePreviewServer: serveRevision,
+  }, {
     name: "writing-guides",
     configureServer(server) {
       server.middlewares.use((request, response, next) => {

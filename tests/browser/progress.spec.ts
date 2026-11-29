@@ -154,7 +154,7 @@ test("hover previews 这里 and a mouse click opens its entry without marking �
   await word.click();
   await expect(page.locator(".headword h1")).toHaveText("这里");
   await page.locator("#back").click();
-  await expect(page.locator("#entry")).toBeFocused();
+  await expect(word).toBeFocused();
   expect((await readProgress(page)).prompt).toMatchObject({ word: "方便", looked: false });
 });
 
@@ -162,12 +162,10 @@ test("keyboard lookup and Practise keep the chosen word and its next-day interva
   await page.goto("/");
   await page.locator(".target").focus();
   await page.keyboard.press("Enter");
-  await expect(page.locator("#entry")).toBeFocused();
-  await page.keyboard.press("Enter");
   await expect(page.locator(".headword h1")).toHaveText("借");
   await page.locator("#back").click();
-  await expect(page.locator("#entry")).toBeFocused();
-  await page.keyboard.press("Enter");
+  await expect(page.locator(".target")).toBeFocused();
+  await page.keyboard.press("Space");
   await page.locator("#practise").click();
   await page.locator("#next").click();
   await expect(page.locator(".target")).toHaveText("复习");

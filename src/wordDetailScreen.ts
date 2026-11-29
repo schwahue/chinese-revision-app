@@ -44,7 +44,7 @@ export function renderWordDetail(main: HTMLElement, tools: HTMLElement, options:
     (origin === "bank" ? "Word Bank" : "Review") + "</button>";
   const headword = custom ? escapeText(custom.hanzi) : label(detail);
   const title = `<h1 lang="zh-Hans" tabindex="-1">${headword}</h1>`;
-  const clipKey = !custom && origin === "bank" ? `${e.syllabusId}-${e.pinyin}` : "";
+  const clipKey = custom ? "" : `${e.syllabusId}-${e.pinyin}`;
   const recording = trialRecordings.get(clipKey)?.href ??
     (recordedReadings.has(clipKey) ? `./pronunciation/${encodeURIComponent(clipKey)}.mp3` : undefined);
   let content: string;

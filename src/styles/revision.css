@@ -1,0 +1,16 @@
+@import "./foundations.css";
+@import "./components.css";
+
+body { max-width: 40rem; margin: auto; padding: 1.5rem clamp(1rem, 5vw, 3rem); line-height: 1.55; }
+header { border-bottom: 1px solid var(--line); padding-block-end: 1rem; }
+a { color: var(--jade); }
+h1 { font-size: clamp(2rem, 6vw, 3rem); margin-block-end: .5rem; }
+h2, legend { font-size: 1.3rem; font-weight: 650; line-height: 1.4; }
+fieldset { border: 0; padding: 0; margin: 0 0 1rem; min-width: 0; }
+legend { margin-bottom: .75rem; padding: 0; }
+label { display: flex; align-items: center; gap: .75rem; min-height: 48px; padding: .6rem .9rem; margin-block: .4rem; border: 1px solid var(--line); border-radius: .65rem; cursor: pointer; }
+label:has(:checked) { background: var(--tint); border-color: var(--jade); }
+input { accent-color: var(--jade); }
+.sentence-text { font-size: clamp(1.5rem, 5vw, 2rem); margin-block: .5rem; }
+.progress { color: var(--muted); }
+button { margin-block: .5rem; }

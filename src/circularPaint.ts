@@ -1,18 +1,18 @@
 import { reducedMotion } from "./motion.ts";
 
-function setViewportCircle(trigger: HTMLElement, target: HTMLElement, origin?: DOMRect) {
+function setPaintCircle(trigger: HTMLElement, target: HTMLElement, origin?: DOMRect, coverage?: DOMRect) {
   const button = trigger.getBoundingClientRect();
   const x = button.left + button.width / 2;
   const y = button.top + button.height / 2;
-  const width = Math.max(x, innerWidth - x);
-  const height = Math.max(y, innerHeight - y);
+  const width = Math.max(x - (coverage?.left ?? 0), (coverage?.right ?? innerWidth) - x);
+  const height = Math.max(y - (coverage?.top ?? 0), (coverage?.bottom ?? innerHeight) - y);
   const radius = Math.ceil(Math.hypot(width, height));
   target.style.setProperty("--reveal-origin", `${x - (origin?.left ?? 0)}px ${y - (origin?.top ?? 0)}px`);
   target.style.setProperty("--reveal-radius", `${radius}px`);
 }
 
-export function paintElement(target: HTMLElement, onFinish: () => void, viewportTrigger?: HTMLElement) {
-  if (viewportTrigger) setViewportCircle(viewportTrigger, target, target.getBoundingClientRect());
+export function paintElement(target: HTMLElement, onFinish: () => void, trigger: HTMLElement, coverage?: HTMLElement) {
+  setPaintCircle(trigger, target, target.getBoundingClientRect(), coverage?.getBoundingClientRect());
   target.setAttribute("data-circular-paint", "");
   const animation = target.getAnimations().find(
     animation => animation instanceof CSSAnimation && animation.animationName === "circular-paint",
@@ -40,6 +40,6 @@ export function paintDocument(trigger: HTMLElement, update: () => void) {
     update();
     return;
   }
-  setViewportCircle(trigger, document.documentElement);
+  setPaintCircle(trigger, document.documentElement);
   document.startViewTransition(update);
 }

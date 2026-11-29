@@ -13,6 +13,7 @@ export function initSettings(onReturn: () => void, onLeaveStudy: () => void) {
   const themeButton = el("theme");
   const fontControl = el("han-font") as HTMLSelectElement;
   const previewText = el("font-preview-hanzi");
+  const preview = previewText.closest<HTMLElement>(".font-preview")!;
   const toast = el("settings-toast");
   const status = el("settings-status");
   const dismiss = el("dismiss-settings-toast");
@@ -181,7 +182,7 @@ export function initSettings(onReturn: () => void, onLeaveStudy: () => void) {
       else finish();
     };
     const reveal = () => {
-      if (previous.isConnected) cancelPaint = paintElement(previewText, finish);
+      if (previous.isConnected) cancelPaint = paintElement(previewText, finish, fontControl, preview);
     };
     const face = `${fontSize} ${fontFamily}`;
     void document.fonts.load(face, sample).then(reveal, () => {

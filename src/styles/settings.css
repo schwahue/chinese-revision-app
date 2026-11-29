@@ -44,6 +44,7 @@
 .settings-page h2 { margin: 0 0 .65rem; font-size: 1rem; color: var(--muted); }
 .source-credits { color: var(--jade); font-size: .9rem; }
 .appearance-controls {
+  --preview-gap: 1rem;
   padding: clamp(1rem, 3vw, 1.5rem);
   border: 1px solid var(--line);
   border-radius: 1rem;
@@ -61,7 +62,7 @@
   --preview-reading: #45543f;
   display: grid;
   gap: .3rem;
-  margin: 1rem 0 0;
+  margin: var(--preview-gap) 0 0;
   padding: clamp(1.25rem, 4vw, 2rem) .5rem;
   border-radius: .7rem;
   background: var(--tint);
@@ -79,9 +80,27 @@
 .font-preview [lang="zh-Hans"] { font-size: clamp(1.5rem, 6vw, 2.25rem); line-height: 1.4; }
 .font-preview [lang="zh-Latn"] { position: relative; z-index: 2; color: var(--preview-reading); }
 @media (prefers-reduced-motion: no-preference) {
+  .font-picker { position: relative; display: inline-grid; }
+  .appearance-controls:has(.font-preview [data-circular-paint]) .font-picker::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    width: 1.5rem;
+    height: .85rem;
+    translate: -50% -50%;
+    pointer-events: none;
+    background: radial-gradient(ellipse, var(--jade), transparent 72%);
+    animation: font-preview-cue 160ms ease-in-out both;
+  }
+  @keyframes font-preview-cue {
+    from { top: 75%; opacity: .55; }
+    55% { top: calc(100% + var(--preview-gap)); opacity: .85; }
+    to { top: calc(100% + var(--preview-gap) + .6rem); opacity: 0; }
+  }
   .font-preview-hanzi [data-circular-paint] {
     z-index: 1;
-    animation: font-preview-reveal 520ms cubic-bezier(.15,.30,.85,.70) both;
+    animation: font-preview-reveal 440ms cubic-bezier(.15,.30,.85,.70) 40ms both;
   }
   @keyframes font-preview-reveal {
     from { clip-path: circle(0 at var(--reveal-origin)); }

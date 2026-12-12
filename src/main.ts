@@ -1,13 +1,13 @@
-import { createBankScreen } from "./bankScreen.ts";
-import { addPersonal } from "./personalWords.ts";
-import { renderWordDetail, updateSaveButton } from "./wordDetailScreen.ts";
-import { renderMilestone, renderMilestonePreview } from "./milestoneScreen.ts";
-import { progressStack } from "./progressStack.ts";
-import { renderReview, type ReviewView } from "./reviewScreen.ts";
+import { createBankScreen } from "./word-bank/bankScreen.ts";
+import { addPersonal } from "./word-bank/personalWords.ts";
+import { renderWordDetail, updateSaveButton } from "./word-bank/wordDetailScreen.ts";
+import { renderMilestone, renderMilestonePreview } from "./review/milestoneScreen.ts";
+import { progressStack } from "./review/progressStack.ts";
+import { renderReview, type ReviewView } from "./review/reviewScreen.ts";
 import { bank, examples, label, reviewPool } from "./vocabulary.ts";
 import { progressKey } from "./storage.ts";
 import { progressStore } from "./progressStore.ts";
-import { initSettings } from "./settings.ts";
+import { initSettings } from "./ui/settings.ts";
 import {
   activePrompt,
   advance,
@@ -25,7 +25,7 @@ import {
   start,
   type Progress,
   type Prompt,
-} from "./review.ts";
+} from "./review/review.ts";
 
 const preview = Number(new URLSearchParams(location.search).get("preview"));
 const isPreview = milestones.includes(preview);

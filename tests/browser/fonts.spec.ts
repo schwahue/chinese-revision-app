@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { fresh } from "../../src/review.ts";
+import { fresh } from "../../src/review/review.ts";
 import { seedProgress } from "./helpers/progress.ts";
 import guides from "../../data/characters.json" with { type: "json" };
 

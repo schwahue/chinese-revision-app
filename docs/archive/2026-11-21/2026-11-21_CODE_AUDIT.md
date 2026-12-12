@@ -5,7 +5,7 @@
 | Findings | Resolution | Evidence |
 |---|---|---|
 | 1–3, 6, 8 | One storage module serializes progress writes against the latest prompt. A separate theme key preserves open entries. Clears invalidate old prompt IDs. Damaged saves can recover and existing valid saves migrate. | [Storage](../../../src/storage.ts) · [Two-tab and recovery tests](../../../tests/browser/progress.spec.ts) |
-| 4–5 | Keyboard selection focuses the chosen definition. Returning from its entry restores focus. Same-word Practise preserves the pending lookup and next-day interval. | [Screen handlers](../../../src/main.ts) · [Scheduler](../../../src/review.ts) · [Browser tests](../../../tests/browser/progress.spec.ts) |
+| 4–5 | Keyboard selection focuses the chosen definition. Returning from its entry restores focus. Same-word Practise preserves the pending lookup and next-day interval. | [Screen handlers](../../../src/main.ts) · [Scheduler](../../../src/review/review.ts) · [Browser tests](../../../tests/browser/progress.spec.ts) |
 | 7 | The Pages workflow runs the browser suite against the production build before publication. | [Workflow](../../../.github/workflows/pages.yml) |
 | 9 | The 64 × 64 PNG favicon is 3,441 bytes, a reduction of 499,151 bytes per uncached request. | [Built icon source](../../../public/favicon.png) |
 | 10 | Milestone copy uses the next threshold in the shared list. The last tier omits the remaining-count note. | [Celebration renderer](../../../src/main.ts) |
@@ -42,7 +42,7 @@ What this repo does: 复习 is a static Chinese reading app. It serves 32 automa
    - **Fix:** When the learner explicitly selects a token with the keyboard, move focus to its definition. Test a middle token, opening the entry, and returning to the original definition.
    - **If we skip it:** Learners using a keyboard cannot reliably look up their selected word.
 
-5. **Practise forgets a lookup on the current word.** [Practise](../../../src/main.ts) · [Scheduling](../../../src/review.ts)
+5. **Practise forgets a lookup on the current word.** [Practise](../../../src/main.ts) · [Scheduling](../../../src/review/review.ts)
    - **What this is:** Looking up a target should bring its next review forward to tomorrow.
    - **Problem:** On 21 November, open the definition of 借, choose Practise, then Next → the same prompt’s lookup flag resets, and the word is due on 24 November instead of 22 November.
    - **Fix:** Reuse the pending prompt when practising the same word. Only initialize a fresh prompt when switching words or starting without one. Test this through the entry screen.
@@ -62,7 +62,7 @@ What this repo does: 复习 is a static Chinese reading app. It serves 32 automa
    - **Fix:** Keep the fast unit tests. Add a browser regression file covering the failures above, using isolated storage and two same-origin views for conflicting writes. Run it before publishing.
    - **If we skip it:** A future green build can ship the same defects again.
 
-8. **Storage and navigation share too much responsibility.** [Prepare](../../../src/main.ts) · [Storage listener](../../../src/main.ts) · [Scheduler](../../../src/review.ts)
+8. **Storage and navigation share too much responsibility.** [Prepare](../../../src/main.ts) · [Storage listener](../../../src/main.ts) · [Scheduler](../../../src/review/review.ts)
    - **What this is:** Prompt preparation and the storage listener both roll over the date and choose a prompt. The listener also decides which screen the learner sees.
    - **Problem:** A preference change enters the same path as an invalidated prompt. The duplicate preparation paths already behave differently when the learner is viewing an entry.
    - **Fix:** As part of findings 1 and 6, give shared progress loading, validation and writes one owner. Reuse one prompt-preparation routine and leave screen selection in the UI. Keep the scheduler pure. The evidence supports this specific split; the length of the entry file alone does not justify moving every screen.

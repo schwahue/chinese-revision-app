@@ -29,7 +29,7 @@ The catalogue already supplies the identity that playback needs. Its 1,000 recor
 
 | Option | Assessment |
 | --- | --- |
-| Play a verified recording for each selected entry | Preferred delivery approach to pilot. A clip can be checked once and reused from HSK and Personal. The cost is sourcing, clearing and reviewing coverage for the catalogue. Fetch the selected clip on demand using the site’s relative asset paths. [Deployment](../../../README.md#github-pages) |
+| Play a verified recording for each selected entry | Preferred delivery approach to pilot. A clip can be checked once and reused from HSK and Personal. The cost is sourcing, clearing and reviewing coverage for the catalogue. Fetch the selected clip on demand using the site’s relative asset paths. [Deployment](../../../CONTRIBUTING.md#github-pages) |
 | Generate clips in advance from explicit readings | A candidate source for those same static files. For example, Google documents Mandarin synthesis with tone-number pinyin. Generation still needs a pronunciation check, review of redistribution terms and a way to regenerate a clip when the catalogue changes. [Mandarin phoneme input](https://docs.cloud.google.com/text-to-speech/docs/phonemes) |
 | Synthesize on the learner’s device or through a service when tapped | Could reduce the recordings the project distributes. A glyph-only request gives the synthesizer identical input for both 还 entries. Consider live synthesis only if it can select the intended reading and pass listening checks on supported devices. A remote service also makes each uncached playback depend on its availability. |
 
@@ -38,11 +38,11 @@ The catalogue already supplies the identity that playback needs. Its 1,000 recor
 1. **Keep selection tied to the exact record.** Use the existing key to find the HSK entry, then its syllabus ID to select the sound. Personal already stores that key. The shared detail screen knows whether the learner came from the Word Bank and handles custom words separately. Playback needs no change to saved progress.
 2. **Listen to the three pilot entries.** Start with IDs 67 and 678 and have a listener identify each reading by ear before revealing the labels. For 谁, compare the agreed sequence with the printed pinyin and judge the pause. If this trial succeeds, test a multi-syllable word before choosing a source for the remaining catalogue.
 3. **Check the learner’s path.** From both HSK details, activate the speaker by touch and keyboard. Save *huán* to Personal, reload, and check that it plays the same approved clip. Open a previously saved custom entry and check that it offers its existing actions. On a missing or unplayable clip, show “Pronunciation unavailable” beside the pinyin and allow another attempt. Repeated taps and moving to another entry should leave only the current sound audible.
-4. **Release entries with verified human audio.** Show the speaker when the recording matches the entry’s ID and printed reading. Leave other entries silent for this release. Check bundled clips under the production site’s repository subpath, and recheck the affected audio whenever a reading changes. [Catalogue content checks](../../../tests/pronunciation.test.ts) · [Production build](../../../package.json)
+4. **Release entries with verified human audio.** Show the speaker when the recording matches the entry’s ID and printed reading. Leave other entries silent for this release. Check bundled clips under the production site’s repository subpath, and recheck the affected audio whenever a reading changes. [Catalogue content checks](../../../tests/unit/pronunciation.test.ts) · [Production build](../../../package.json)
 
 ## Listening trial
 
-Listen to [sample A](../../../docs/listening-trial/sample-a.wav) and [sample B](../../../docs/listening-trial/sample-b.wav). Decide which is *hái* and which is *huán*. Then play [谁 · both readings](../../../docs/listening-trial/both-readings.wav) and judge whether the pause feels natural. The trial inserts 400 ms of silence between the readings. The combined clip lasts 1.70 seconds.
+Listen to [sample A](../../../src/audio/sample-a.wav) and [sample B](../../../src/audio/sample-b.wav). Decide which is *hái* and which is *huán*. Then play [谁 · both readings](../../../src/audio/both-readings.wav) and judge whether the pause feels natural. The trial inserts 400 ms of silence between the readings. The combined clip lasts 1.70 seconds.
 
 <details>
 <summary>Reveal the two 还 readings after listening</summary>
@@ -53,7 +53,7 @@ Sample A is *huán*, “to give back” (ID 678). Sample B is *hái*, “still, 
 
 Chen Wang (王琛) recorded the four Mandarin syllables. The original recording credits name Wang Chen, Hugo Lopez and Nicolas Vion, © 2013. The trial uses the Audio-cmn 64k recordings, trims room tone, applies short edge fades and exports mono WAV files. The 谁 sample joins two recordings. These adaptations use the same CC BY-SA 3.0 license as the source files. [Source recordings and credits](https://github.com/hugolpz/audio-cmn/tree/master/64k/syllabs) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 
-File checks confirmed the playback order and silence duration. In the listening trial, the listener identified A as *huán* and B as *hái* and found the 400 ms pause between *shéi* and *shuí* about right. The listener initially found a synthesized 学习 sample natural, then rejected the broader voice trial as too fast and unnatural. The app now uses human recordings, including Yue Tan’s whole-word take of 学习. [Audio preparation](../../../docs/pronunciation.md)
+File checks confirmed the playback order and silence duration. In the listening trial, the listener identified A as *huán* and B as *hái* and found the 400 ms pause between *shéi* and *shuí* about right. The listener initially found a synthesized 学习 sample natural, then rejected the broader voice trial as too fast and unnatural. The app now uses human recordings, including Yue Tan’s whole-word take of 学习. [Audio preparation](../../architecture/pronunciation.md)
 
 ## Reviewer Status
 

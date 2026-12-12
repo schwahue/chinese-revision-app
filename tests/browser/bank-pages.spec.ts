@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { seedProgress } from "./helpers/progress.ts";
-import { fresh } from "../../src/review.ts";
+import { fresh } from "../../src/review/review.ts";
 import bank from "../../src/words.json" with { type: "json" };
 
 test("the compact pager keeps every page reachable on a narrow screen", async ({ page }) => {

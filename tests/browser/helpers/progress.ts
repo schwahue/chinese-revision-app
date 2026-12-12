@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import type { Progress } from "../../../src/review.ts";
+import type { Progress } from "../../../src/review/review.ts";
 import { progressKey } from "../../../src/storage.ts";
 
 export function readProgress(page: Page) {

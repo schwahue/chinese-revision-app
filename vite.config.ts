@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { characterAssetPath } from "./src/characterAssetPath.ts";
 import { defineConfig, type PreviewServer, type ViteDevServer } from "vite";
 import dataset from "./data/characters.json" with { type: "json" };
@@ -27,7 +28,7 @@ export default defineConfig({
     configureServer: serveRevision,
     configurePreviewServer: serveRevision,
   }, {
-    name: "writing-guides",
+    name: "study-assets",
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
         const pathname = request.url?.split("?")[0];
@@ -39,6 +40,7 @@ export default defineConfig({
       });
     },
     generateBundle() {
+      this.emitFile({ type: "asset", fileName: "LICENSE.txt", source: readFileSync(new URL("./LICENSE", import.meta.url)) });
       for (const [fileName, source] of guides)
         this.emitFile({ type: "asset", fileName, source });
     },

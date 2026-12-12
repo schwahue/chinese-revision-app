@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { holdWriter, readProgress, releaseWriter, waitForWriters } from "./helpers/progress.ts";
 import { progressKey } from "../../src/storage.ts";
-import { activePrompt, localDay } from "../../src/review.ts";
+import { activePrompt, localDay } from "../../src/review/review.ts";
 import { bank, reviewPool, sentenceText } from "../../src/vocabulary.ts";
 
 test("Review honours saved levels without displaying the picker", async ({ page, context }) => {

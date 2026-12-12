@@ -1,6 +1,6 @@
 # Chinese Revision · UI and UX specification
 
-> Archived design · 21 November 2026. For current behaviour, see the [living pilot specification](../../../specification.md).
+> Archived design · 21 November 2026. For current behaviour, see the [living pilot specification](../../product/specification.md).
 
 Design draft · 21 November 2026
 

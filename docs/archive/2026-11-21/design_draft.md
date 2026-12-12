@@ -1,6 +1,6 @@
 # Chinese Revision · HSK Level 3 reading pilot
 
-> Archived design · 21 November 2026. For current behaviour, see the [living pilot specification](../../../specification.md).
+> Archived design · 21 November 2026. For current behaviour, see the [living pilot specification](../../product/specification.md).
 
 **Author** Henry · **Status** Draft for review · **Date** 21 November 2026
 
@@ -15,7 +15,7 @@ Open the app, read a short sentence, and tap any word to see its pinyin and mean
 | [Word detail](detail.png) | Read the word, a natural usage phrase and, where applicable, a measure-word phrase on one line. Labels accompany the jade, blue and amber colours. **Practise** opens a sentence using that word. |
 | [Milestones](celebration.png) | Ten distinct words meet the daily goal. Fifteen and thirty are optional celebrations. **Continue** returns to reading while another target is available. |
 
-Use the [abstract 复习 mark](../../../logo.png) beside the title. A moon or sun button switches themes. The [accompanying UI and UX draft](specification.md) defines keyboard behaviour, large-text layout, reduced-motion confetti and the automatic spacing rules.
+Use the [abstract 复习 mark](logo.png) beside the title. A moon or sun button switches themes. The [accompanying UI and UX draft](specification.md) defines keyboard behaviour, large-text layout, reduced-motion confetti and the automatic spacing rules.
 
 ## The problem
 

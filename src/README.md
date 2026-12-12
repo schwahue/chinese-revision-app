@@ -4,40 +4,51 @@
 
 The browser entry point assembles daily review, personal word capture, catalogue browsing and milestone screens. The scheduler works with word IDs. The vocabulary and presentation modules resolve those IDs into the Hanzi, pinyin and sentences a learner sees.
 
-## Interface
+## Where to make a change
+
+| Area | Files |
+| --- | --- |
+| Daily Review and level practice | [review/](review/) owns prompt selection, sentence display, progress and milestones. |
+| Word Bank | [word-bank/](word-bank/) owns search, personal membership, word details and writing guides. |
+| HSK 2 quiz | [pilot/](pilot/) owns the question set and the independent quiz session. It shares appearance settings with the main app. |
+| Presentation | [ui/](ui/) contains text rendering, motion, highlighting and settings. [styles/](styles/) contains the shared and screen-specific CSS. |
+| Study data | The [catalogue](words.json) and [sentence contexts](practice-sentences.json) stay beside [vocabulary.ts](vocabulary.ts). The build also reads [character data](../data/characters.json). |
+
+## Module responsibilities
 
 | Module | Contract |
 | --- | --- |
 | [main.ts](./main.ts) | Initializes the document. `syncProgress` applies an edit, chooses the next prompt when needed and refreshes the active screen. |
-| [reviewScreen.ts](./reviewScreen.ts) | Shares the review frame and Next control between sentence and custom-word prompts. Returns alignment and cleanup hooks for sentence lookup. |
-| [bankScreen.ts](./bankScreen.ts) | Owns the current collection, filter, page and capture controls. Delegates rendering to the list or capture form. |
-| [wordDetailScreen.ts](./wordDetailScreen.ts), [milestoneScreen.ts](./milestoneScreen.ts) | Render word details and celebrations respectively. Earned milestones and preview use the same celebration markup. |
-| [settings.ts](./settings.ts), [circularPaint.ts](./circularPaint.ts) | Manage settings navigation and preferences, and paint theme, scene and font transitions. |
-| [wordHighlight.ts](./wordHighlight.ts), [motion.ts](./motion.ts) | Move the shared highlight from its displayed position and expose the live reduced-motion preference. Each screen owns its interaction and animation frames. |
+| [reviewScreen.ts](./review/reviewScreen.ts) | Shares the review frame and Next control between sentence and custom-word prompts. Returns alignment and cleanup hooks for sentence lookup. |
+| [bankScreen.ts](./word-bank/bankScreen.ts) | Owns the current collection, filter, page and capture controls. Delegates rendering to the list or capture form. |
+| [wordDetailScreen.ts](./word-bank/wordDetailScreen.ts), [milestoneScreen.ts](./review/milestoneScreen.ts) | Render word details and celebrations respectively. Earned milestones and preview use the same celebration markup. |
+| [settings.ts](./ui/settings.ts), [circularPaint.ts](./ui/circularPaint.ts) | Manage settings navigation and preferences, and paint theme, scene and font transitions. |
+| [wordHighlight.ts](./ui/wordHighlight.ts), [motion.ts](./ui/motion.ts) | Move the shared highlight from its displayed position and expose the live reduced-motion preference. Each screen owns its interaction and animation frames. |
 | [characterAssetPath.ts](./characterAssetPath.ts) | Supplies the relative character JSON path to both Vite and the writing guide. |
 | [style.css](./style.css) | Imports foundations, shell, shared components, feature styles and visibility utilities from [styles](./styles/). |
-| [wordList.ts](./wordList.ts) | Renders Personal and HSK collections with the same word rows, page controls, focus handling and motion. |
+| [wordList.ts](./word-bank/wordList.ts) | Renders Personal and HSK collections with the same word rows, page controls, focus handling and motion. |
 | [vocabulary.ts](./vocabulary.ts) | Exposes `bank`, `targets`, `reviewPool`, `label`, `otherMeanings`, `sentenceText`, `examples` and `originalExamples`. New prompts prefer contexts within the entry’s level. Older saves that contain only an index use source order to recover the original sentence. Uses [words.json](./words.json) for entries and [practice-sentences.json](./practice-sentences.json) for additional tokenized contexts. |
-| [review.ts](./review.ts) | Defines `Progress`, `Prompt` and `CustomWord`. `fresh` initializes progress. `choose` and `nextPersonal` select a word. `start`, `advance`, `rollover` and `removePersonal` mutate the supplied state. |
-| [personalWords.ts](./personalWords.ts) | `searchCatalogue` and `catalogueMatches` locate entries. `addPersonal`, `saveCustom` and `linkCustom` manage membership and custom entries. [personalBank.ts](./personalBank.ts) provides the capture form through `wordCapture` and updates its results through `refreshSearchMembership`. |
+| [review.ts](./review/review.ts) | Defines `Progress`, `Prompt` and `CustomWord`. `fresh` initializes progress. `choose` and `nextPersonal` select a word. `start`, `advance`, `rollover` and `removePersonal` mutate the supplied state. |
+| [personalWords.ts](./word-bank/personalWords.ts) | `searchCatalogue` and `catalogueMatches` locate entries. `addPersonal`, `saveCustom` and `linkCustom` manage membership and custom entries. [personalBank.ts](./word-bank/personalBank.ts) provides the capture form through `wordCapture` and updates its results through `refreshSearchMembership`. |
 | [progressStore.ts](./progressStore.ts) | `progressStore(warn)` returns an asynchronous update function that accepts an edit callback and returns the resulting progress. |
-| [revisionPilot.ts](./revisionPilot.ts) | Runs the independent ten-question pass and checks for stale answers under the pilot lock. |
+| [revisionPilot.ts](./pilot/revisionPilot.ts) | Runs the independent ten-question pass and checks for stale answers under the pilot lock. |
 | [storage.ts](./storage.ts) | Owns storage keys and legacy lookup. `readTheme` / `saveTheme` and `readHanFont` / `saveHanFont` handle appearance preferences. |
-| [progressStack.ts](./progressStack.ts), [writingGuide.ts](./writingGuide.ts) | `progressStack` renders daily credit and milestone markup. `writingGuide` creates expandable character panels, and `enableWritingGuides` attaches their load handlers. |
-| [learningText.ts](./learningText.ts), [text.ts](./text.ts) | `learningText` escapes text and marks Hanzi and tone-marked pinyin with language tags. `escapeText` escapes text for HTML interpolation. |
+| [progressStack.ts](./review/progressStack.ts), [writingGuide.ts](./word-bank/writingGuide.ts) | `progressStack` renders daily credit and milestone markup. `writingGuide` creates expandable character panels, and `enableWritingGuides` attaches their load handlers. |
+| [learningText.ts](./ui/learningText.ts), [text.ts](./ui/text.ts) | `learningText` escapes text and marks Hanzi and tone-marked pinyin with language tags. `escapeText` escapes text for HTML interpolation. |
 
 ## Invariants
 
-- `reviewPool` includes catalogue entries with a syllabus ID at a selected level. `fresh` selects level 3. When personal words exist and extra HSK practice is off, `syncProgress` selects only new or due personal words.
+- Level practice takes precedence while active. It uses one level for both target selection and the sentence ceiling. The saved daily prompt stays separate until the learner completes the same target or returns to Daily Review.
+- `reviewPool` includes catalogue entries with a syllabus ID at a selected level. `fresh` selects level 3. Outside explicit level practice, when personal words exist and extra HSK practice is off, `syncProgress` selects only new or due personal words.
 - `advance` awards at most one credit per word per local day. A target lookup sets the next review to tomorrow. Unassisted reviews follow intervals of 3, 7, 14 and 30 days. An early unassisted review retains its existing due date and step. Milestones occur at 10, 15 and 30 distinct words.
 - `saveCustom` renews the active prompt ID when its displayed characters or pinyin change. The word ID and prior lookup survive.
 - `linkCustom` replaces the custom ID in membership and daily credit, deduplicates both, and combines the visit counts when both IDs have history. `completePrompt` checks the prompt ID before advancing, so a stale click cannot complete a newer prompt.
 
-## Side Effects
+## Side effects
 
 - `progressStore` serializes persistent edits with a Web Lock and writes to browser local storage under `chinese-revision.v5`. It can migrate older saves and preserve the first damaged payload. If locking or storage fails, it calls `warn` and continues in memory for the visit. `saveTheme` writes to `chinese-revision.theme`.
 - [main.ts](./main.ts) updates the DOM, listens for storage, focus and visibility changes, and schedules a local midnight check. Opening a catalogue entry starts a request for each distinct character in that word. The guide reuses these requests when its panels open. Closing and reopening a panel retries a failed request.
-- [wordDetailScreen.ts](./wordDetailScreen.ts) selects audio for a catalogue entry opened from Review or Word Bank by its syllabus ID and displayed pinyin. Playback starts on activation. [Vite](../vite.config.ts) supplies the available MP3 keys from the source index and emits a JSON file per character from the licensed stroke dataset.
+- [wordDetailScreen.ts](./word-bank/wordDetailScreen.ts) selects audio for a catalogue entry opened from Review or Word Bank by its syllabus ID and displayed pinyin. Playback starts on activation. [Vite](../vite.config.ts) supplies the available MP3 keys from the source index and emits a JSON file per character from the licensed stroke dataset.
 
 ## Verification
 

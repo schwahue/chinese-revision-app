@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { fresh } from "../../src/review.ts";
+import { fresh } from "../../src/review/review.ts";
 import { bank } from "../../src/vocabulary.ts";
 import sources from "../../public/pronunciation-sources.json" with { type: "json" };
 import { readProgress, seedProgress } from "./helpers/progress.ts";

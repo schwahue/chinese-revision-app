@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { holdWriter, readProgress, releaseWriter, seedProgress, waitForWriters } from "./helpers/progress.ts";
 import { progressKey } from "../../src/storage.ts";
-import { fresh, localDay } from "../../src/review.ts";
+import { fresh, localDay } from "../../src/review/review.ts";
 
 const btn = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const selection = (input: Locator) => input.evaluate((el: HTMLInputElement) => [el.selectionStart, el.selectionEnd]);

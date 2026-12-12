@@ -1,6 +1,6 @@
 # Chinese reading revision
 
-> Archived design · 21 November 2026. For current behaviour, see the [living pilot specification](../../../specification.md).
+> Archived design · 21 November 2026. For current behaviour, see the [living pilot specification](../../product/specification.md).
 
 Historical brainstorming notes. The [contemporary UI and UX draft](specification.md) defines tap-to-define, automatic spacing and open-ended reading.
 

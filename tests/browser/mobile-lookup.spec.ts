@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { progressKey } from "../../src/storage.ts";
 import { examples } from "../../src/vocabulary.ts";
-import { fresh, start } from "../../src/review.ts";
+import { fresh, start } from "../../src/review/review.ts";
 import { readProgress, seedProgress } from "./helpers/progress.ts";
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });

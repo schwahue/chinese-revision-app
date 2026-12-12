@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { progressKey } from "../../src/storage.ts";
-import { fresh } from "../../src/review.ts";
+import { fresh } from "../../src/review/review.ts";
 import { holdWriter, readProgress, releaseWriter, seedProgress, waitForWriters } from "./helpers/progress.ts";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });

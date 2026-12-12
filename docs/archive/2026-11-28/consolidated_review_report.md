@@ -1,6 +1,6 @@
 # Offline sync architecture review
 
-**28 November 2026 · Design review of the [offline study draft](../../offline-sync.md).**
+**28 November 2026 · Design review of the [offline study draft](../../proposals/offline-sync.md).**
 
 ## Recommendation
 
@@ -38,7 +38,7 @@ Supabase's default email sender only delivers to project-team addresses. A priva
 ## What was verified
 
 - Ran all three existing Node unit-test files. All 16 tests passed. These cover current local behavior.
-- Reproduced a schedule mismatch using the repository's actual functions. A custom word reviewed on Monday 23 November and its catalogue entry on Tuesday 24 November were both first, unaided visits. Linking the entries produced two visits due **Friday 27 November**. Replaying both under the catalogue ID produced two visits due **Thursday 26 November**. The upload transport cannot resolve this difference. [Link rule](../../../src/personalWords.ts#L44) · [Scheduler](../../../src/review.ts#L99)
+- Reproduced a schedule mismatch using the repository's actual functions. A custom word reviewed on Monday 23 November and its catalogue entry on Tuesday 24 November were both first, unaided visits. Linking the entries produced two visits due **Friday 27 November**. Replaying both under the catalogue ID produced two visits due **Thursday 26 November**. The upload transport cannot resolve this difference. [Link rule](../../../src/word-bank/personalWords.ts) · [Scheduler](../../../src/review/review.ts)
 - Inspected the v5 migration and storage fallback, two-tab handling, build workflow and Playwright setup. The current browser tests use Chromium at the origin root. A release test needs the production subpath and an actual offline close and reopen. Browser and cloud tests were not run. No server or cloud project was started.
 
 The decisive release exercise is two devices studying the same word offline, uploading in reverse order, losing a successful upload response, and reopening on a later day. Both devices should end with two visits, one credit on the original day, the same due date and an empty pending queue. Add the link, concurrent import, old-client and shared-device cases above before shipping.

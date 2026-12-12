@@ -1,6 +1,6 @@
 import { bank, examples, originalExamples, withinLevel } from "./vocabulary.ts";
-import { validCustom } from "./personalWords.ts";
-import { fresh, isReviewStep, newPromptId, reviewLevels, start, type Progress } from "./review.ts";
+import { validCustom } from "./word-bank/personalWords.ts";
+import { fresh, isReviewStep, newPromptId, reviewLevels, start, type Progress } from "./review/review.ts";
 import { progressKey, migratedKey, themeKey, isTheme, previousSave } from "./storage.ts";
 
 const record = (value: unknown): value is Record<string, unknown> =>

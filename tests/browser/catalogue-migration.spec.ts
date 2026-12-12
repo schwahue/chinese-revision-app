@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { fresh } from "../../src/review.ts";
+import { fresh } from "../../src/review/review.ts";
 import { progressKey } from "../../src/storage.ts";
 
 test("saved words outside the revised catalogue retain membership, prompts and review history", async ({ page }) => {

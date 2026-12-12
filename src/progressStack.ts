@@ -15,5 +15,6 @@ export function progressStack(words: readonly string[], celebrating = false, whe
     groups.push(`<div class="slice-group">${earned.join("")}${shadows}</div>`);
   }
   const summary = remaining ? `${label}, ${remaining} to ${goal}` : label;
-  return `<div class="progress-stack${celebrating ? " celebrating" : ""}" data-count="${count}" role="img" aria-label="${summary}">${groups.join("")}</div>`;
+  const counter = celebrating ? "" : `<span class="progress-count" aria-hidden="true">${count}${remaining ? " / " + goal : ""}</span>`;
+  return `<div class="progress-stack${celebrating ? " celebrating" : ""}" data-count="${count}" role="img" aria-label="${summary}">${groups.join("")}</div>${counter}`;
 }

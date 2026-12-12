@@ -62,6 +62,17 @@
   top: 50%;
   transform: translateY(-50%);
 }
+.progress-count {
+  position: absolute;
+  inset: 100% auto auto 50%;
+  transform: translateX(-50%);
+  padding-top: .25rem;
+  text-align: center;
+  color: var(--muted);
+  font: 600 .72rem/1.4 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .sentence .target, .number { anchor-name: --study-word; }
 @supports (top: anchor(--study-word center)) {
   .progress-sidebar { top: anchor(--study-word center, 50%); }
@@ -116,3 +127,5 @@
 
 .plain { min-height: 44px; padding: .5rem .85rem; border-radius: 1.5rem; color: var(--jade); font-weight: 600; }
 .plain:hover { background: var(--tint); }
+#save-word { background: var(--tint); }
+#save-word[aria-disabled="true"] { background: none; color: var(--muted); cursor: default; }

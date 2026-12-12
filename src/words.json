@@ -620,7 +620,7 @@
   },
   "想": {
     "pinyin": "xiǎng",
-    "meaning": "to want to",
+    "meaning": "to want to, to think",
     "level": 1,
     "usage": [
       "想看",
@@ -733,7 +733,7 @@
   },
   "吧": {
     "pinyin": "ba",
-    "meaning": "particle suggesting an action",
+    "meaning": "particle suggesting an action or asking for confirmation",
     "level": 1,
     "usage": [
       "去吧",
@@ -745,7 +745,7 @@
   },
   "看": {
     "pinyin": "kàn",
-    "meaning": "to look at; to read",
+    "meaning": "to look at, watch, read or visit",
     "level": 1,
     "usage": [
       "看书",
@@ -817,7 +817,7 @@
   },
   "给": {
     "pinyin": "gěi",
-    "meaning": "for; to give",
+    "meaning": "to give, to or for someone",
     "level": 1,
     "usage": [
       "给你",
@@ -829,7 +829,7 @@
   },
   "的": {
     "pinyin": "de",
-    "meaning": "connects a modifier to a noun",
+    "meaning": "links a modifier to a noun or marks possession",
     "level": 1,
     "usage": [
       "我的书",
@@ -901,7 +901,7 @@
   },
   "家": {
     "pinyin": "jiā",
-    "meaning": "home",
+    "meaning": "home, family, classifier for businesses and institutions",
     "level": 1,
     "usage": [
       "回家",
@@ -1095,7 +1095,7 @@
   },
   "上": {
     "pinyin": "shàng",
-    "meaning": "on; above",
+    "meaning": "on, above, previous, to go up or attend",
     "level": 1,
     "usage": [
       "桌子上",
@@ -1107,7 +1107,7 @@
   },
   "读": {
     "pinyin": "dú",
-    "meaning": "to read",
+    "meaning": "to read or pronounce",
     "level": 1,
     "usage": [
       "读课文",
@@ -1119,7 +1119,7 @@
   },
   "做": {
     "pinyin": "zuò",
-    "meaning": "to do",
+    "meaning": "to do or make, to work as",
     "level": 1,
     "usage": [
       "做作业",
@@ -1143,7 +1143,7 @@
   },
   "多": {
     "pinyin": "duō",
-    "meaning": "many; much",
+    "meaning": "many, much, more or how (how long, how far)",
     "level": 1,
     "usage": [
       "作业多",
@@ -1167,7 +1167,7 @@
   },
   "好看": {
     "pinyin": "hǎokàn",
-    "meaning": "pleasing to look at",
+    "meaning": "good-looking or enjoyable to watch",
     "level": 1,
     "usage": [
       "很好看",
@@ -1191,7 +1191,7 @@
   },
   "几": {
     "pinyin": "jǐ",
-    "meaning": "how many; what number",
+    "meaning": "how many, what number or a few",
     "level": 1,
     "usage": [
       "几点",
@@ -1359,7 +1359,7 @@
   },
   "请": {
     "pinyin": "qǐng",
-    "meaning": "please",
+    "meaning": "please, to invite or treat someone",
     "level": 1,
     "usage": [
       "请坐",
@@ -1903,7 +1903,7 @@
     "level": 1,
     "syllabusId": 25,
     "pinyin": "dà",
-    "meaning": "big; large",
+    "meaning": "big, loud, strong (wind) or heavy (rain or snow)",
     "usage": [
       "房间很大",
       "the room is big",
@@ -1995,7 +1995,7 @@
     "level": 1,
     "syllabusId": 34,
     "pinyin": "diànhuà",
-    "meaning": "telephone; phone",
+    "meaning": "telephone or phone call",
     "usage": [
       "接电话",
       "answer the phone",
@@ -2237,7 +2237,7 @@
     "level": 1,
     "syllabusId": 55,
     "pinyin": "fēn",
-    "meaning": "minute; cent; to divide",
+    "meaning": "minute, point (score), cent, to divide",
     "usage": [
       "现在九点十分",
       "it’s ten past nine",
@@ -2426,7 +2426,7 @@
     "level": 1,
     "syllabusId": 71,
     "pinyin": "hǎo",
-    "meaning": "good",
+    "meaning": "good, well, recovered or ready",
     "usage": [
       "天气很好",
       "the weather is good",
@@ -2562,7 +2562,7 @@
     "level": 1,
     "syllabusId": 87,
     "pinyin": "jiārén",
-    "meaning": "family member",
+    "meaning": "family, family member",
     "usage": [
       "跟家人吃饭",
       "eat with the family",
@@ -2676,7 +2676,7 @@
     "level": 1,
     "syllabusId": 97,
     "pinyin": "kāi",
-    "meaning": "to open; to drive",
+    "meaning": "to open, switch on, drive, depart, bloom or hold a meeting",
     "usage": [
       "请开门",
       "please open the door",
@@ -2747,7 +2747,7 @@
     "level": 1,
     "syllabusId": 105,
     "pinyin": "kuài",
-    "meaning": "measure word for lumps and pieces; yuan (colloquial)",
+    "meaning": "classifier for pieces and watches, yuan (colloquial)",
     "usage": [
       "这本书十块钱",
       "this book costs ten yuan",
@@ -2883,7 +2883,7 @@
     "level": 1,
     "syllabusId": 122,
     "pinyin": "méiyǒu",
-    "meaning": "to not have; there is not",
+    "meaning": "not to have, there is no, did not or have not",
     "usage": [
       "我没有电脑",
       "I don’t have a computer",
@@ -3732,7 +3732,7 @@
     "level": 1,
     "syllabusId": 203,
     "pinyin": "tāmen",
-    "meaning": "they; them for things",
+    "meaning": "they or them (animals and things)",
     "usage": [
       "它们都在水里",
       "they’re all in the water",
@@ -3955,7 +3955,7 @@
     "level": 1,
     "syllabusId": 226,
     "pinyin": "xià",
-    "meaning": "down; to go down; measure word for brief actions",
+    "meaning": "down, next, to get off or fall, classifier for brief actions",
     "usage": [
       "在这儿下车",
       "get off here",
@@ -4280,7 +4280,7 @@
     "level": 1,
     "syllabusId": 252,
     "pinyin": "yào",
-    "meaning": "to want; to need; will",
+    "meaning": "to want, need or cost, will",
     "usage": [
       "我要一杯茶",
       "I’d like a cup of tea",
@@ -4475,7 +4475,7 @@
     "level": 1,
     "syllabusId": 270,
     "pinyin": "zài",
-    "meaning": "again; once more",
+    "meaning": "again, then or later",
     "usage": [
       "请再读一次",
       "please read it once more",
@@ -4808,7 +4808,7 @@
     "level": 2,
     "syllabusId": 304,
     "pinyin": "bān",
-    "meaning": "class; work shift",
+    "meaning": "class, shift or classifier for scheduled trips",
     "usage": [
       "我们班的同学",
       "the students in our class",
@@ -4905,7 +4905,7 @@
     "level": 2,
     "syllabusId": 312,
     "pinyin": "búcuò",
-    "meaning": "not bad; correct",
+    "meaning": "pretty good, correct",
     "usage": [
       "成绩不错",
       "the results are good",
@@ -4954,7 +4954,7 @@
     "level": 2,
     "syllabusId": 316,
     "pinyin": "chū",
-    "meaning": "to go out; to come out",
+    "meaning": "to go or come out, to contribute money",
     "usage": [
       "出教室",
       "leave the classroom",
@@ -5140,7 +5140,7 @@
     "level": 2,
     "syllabusId": 332,
     "pinyin": "de",
-    "meaning": "grammar particle: adverbial marker",
+    "meaning": "particle after a word describing how something is done",
     "usage": [
       "慢慢地走",
       "walk slowly",
@@ -5151,7 +5151,7 @@
     "level": 2,
     "syllabusId": 333,
     "pinyin": "de",
-    "meaning": "grammar particle: links verb to complement",
+    "meaning": "particle introducing a degree or possible result",
     "usage": [
       "跑得很快",
       "run very fast",
@@ -5373,7 +5373,7 @@
     "syllabusId": 351,
     "hanzi": "过",
     "pinyin": "guo",
-    "meaning": "grammar particle: marks experienced action",
+    "meaning": "particle marking past experience",
     "usage": [
       "我去过中国",
       "I’ve been to China",
@@ -5549,7 +5549,7 @@
     "level": 2,
     "syllabusId": 366,
     "pinyin": "jiān",
-    "meaning": "measure word for rooms; between",
+    "meaning": "classifier for rooms and shops, between",
     "usage": [
       "两间教室",
       "two classrooms",
@@ -5571,7 +5571,7 @@
     "level": 2,
     "syllabusId": 369,
     "pinyin": "jièshào",
-    "meaning": "to introduce",
+    "meaning": "to introduce, describe or recommend",
     "usage": [
       "介绍一位朋友",
       "introduce a friend",
@@ -5756,7 +5756,7 @@
     "level": 2,
     "syllabusId": 384,
     "pinyin": "kuài",
-    "meaning": "fast; quick",
+    "meaning": "fast, quick or soon",
     "usage": [
       "走快一点儿",
       "walk a little faster",
@@ -6016,7 +6016,7 @@
     "level": 2,
     "syllabusId": 404,
     "pinyin": "míng",
-    "meaning": "name; measure word for people",
+    "meaning": "name, rank or classifier for people",
     "usage": [
       "三名学生",
       "three students",
@@ -6195,7 +6195,7 @@
     "level": 2,
     "syllabusId": 418,
     "pinyin": "qǐlái",
-    "meaning": "to get up; to rise",
+    "meaning": "to get up, begin an action or give an impression",
     "usage": [
       "站起来",
       "stand up",
@@ -6244,7 +6244,7 @@
     "level": 2,
     "syllabusId": 422,
     "pinyin": "ràng",
-    "meaning": "to let; to allow",
+    "meaning": "to let, ask or make someone do something",
     "usage": [
       "让我试试",
       "let me try",
@@ -6358,7 +6358,7 @@
     "level": 2,
     "syllabusId": 431,
     "pinyin": "shí",
-    "meaning": "time; hour",
+    "meaning": "time, hour or when",
     "usage": [
       "出门时",
       "when leaving home",
@@ -6433,7 +6433,7 @@
     "level": 2,
     "syllabusId": 436,
     "pinyin": "shūfu",
-    "meaning": "comfortable",
+    "meaning": "comfortable, feeling well",
     "usage": [
       "坐着很舒服",
       "comfortable to sit on",
@@ -6750,7 +6750,7 @@
     "level": 2,
     "syllabusId": 464,
     "pinyin": "xìng",
-    "meaning": "surname; family name",
+    "meaning": "surname, to have the surname",
     "usage": [
       "你姓什么？",
       "What’s your surname?",
@@ -7066,7 +7066,7 @@
     "level": 2,
     "syllabusId": 490,
     "pinyin": "zhe",
-    "meaning": "grammar particle: action in progress",
+    "meaning": "particle marking an ongoing action or state",
     "usage": [
       "门开着",
       "the door is open",
@@ -7077,7 +7077,7 @@
     "level": 2,
     "syllabusId": 491,
     "pinyin": "zhèng",
-    "meaning": "straight; upright; correct",
+    "meaning": "straight, upright, correct or currently",
     "usage": [
       "请坐正",
       "please sit up straight",
@@ -7235,7 +7235,7 @@
     "level": 3,
     "syllabusId": 505,
     "pinyin": "ānquán",
-    "meaning": "safe; secure",
+    "meaning": "safe, safety",
     "usage": [
       "注意安全",
       "stay safe",
@@ -7257,7 +7257,7 @@
     "level": 3,
     "syllabusId": 507,
     "pinyin": "bānjí",
-    "meaning": "class; grade",
+    "meaning": "class (group of students)",
     "usage": [
       "我们的班级",
       "our class",
@@ -7284,7 +7284,7 @@
     "level": 3,
     "syllabusId": 510,
     "pinyin": "bàn",
-    "meaning": "to handle; to deal with",
+    "meaning": "to handle, arrange or apply for",
     "usage": [
       "办银行卡",
       "get a bank card",
@@ -7360,7 +7360,7 @@
     "level": 3,
     "syllabusId": 519,
     "pinyin": "bèi",
-    "meaning": "by (marking the agent in a passive sentence)",
+    "meaning": "marks a passive action, like “by” in “taken by”",
     "usage": [
       "书被他拿走了",
       "he took the book away",
@@ -7393,7 +7393,7 @@
     "level": 3,
     "syllabusId": 523,
     "pinyin": "bǐjì",
-    "meaning": "notes; to take notes",
+    "meaning": "notes (written record)",
     "usage": [
       "做笔记",
       "take notes",
@@ -7702,7 +7702,7 @@
     "level": 3,
     "syllabusId": 552,
     "pinyin": "chàbuduō",
-    "meaning": "almost; nearly; more or less",
+    "meaning": "almost, about the same",
     "usage": [
       "时间差不多了",
       "it’s nearly time",
@@ -8072,7 +8072,7 @@
     "level": 3,
     "syllabusId": 586,
     "pinyin": "dehuà",
-    "meaning": "grammar particle: if",
+    "meaning": "if, placed after a condition",
     "usage": [
       "有时间的话",
       "if you have time",
@@ -8112,7 +8112,7 @@
     "syllabusId": 589,
     "hanzi": "地",
     "pinyin": "dì",
-    "meaning": "ground; earth",
+    "meaning": "ground, floor or land",
     "usage": [
       "坐在地上",
       "sit on the ground",
@@ -8231,7 +8231,7 @@
     "level": 3,
     "syllabusId": 599,
     "pinyin": "dōngfāng",
-    "meaning": "the east; the Orient",
+    "meaning": "the east, Eastern countries",
     "usage": [
       "太阳从东方出来",
       "the sun rises in the east",
@@ -8637,7 +8637,7 @@
     "level": 3,
     "syllabusId": 635,
     "pinyin": "gāi",
-    "meaning": "should; ought to",
+    "meaning": "should, it’s time or someone’s turn",
     "usage": [
       "该吃饭了",
       "it’s time to eat",
@@ -9107,7 +9107,7 @@
     "level": 3,
     "syllabusId": 677,
     "pinyin": "huānyíng",
-    "meaning": "to welcome",
+    "meaning": "to welcome, popular in 受欢迎",
     "usage": [
       "欢迎来我家",
       "welcome to my home",
@@ -9410,7 +9410,7 @@
     "level": 3,
     "syllabusId": 703,
     "pinyin": "jiǎng",
-    "meaning": "to speak; to explain",
+    "meaning": "to tell, speak or explain",
     "usage": [
       "讲故事",
       "tell a story",
@@ -9421,7 +9421,7 @@
     "level": 3,
     "syllabusId": 704,
     "pinyin": "jiǎo",
-    "meaning": "measure word for money: jiao (one tenth of a yuan); angle; corner",
+    "meaning": "one tenth of a yuan, corner or angle",
     "usage": [
       "五角钱",
       "five jiao",
@@ -9432,7 +9432,7 @@
     "level": 3,
     "syllabusId": 705,
     "pinyin": "jiǎo",
-    "meaning": "foot; leg",
+    "meaning": "foot",
     "usage": [
       "我的脚疼",
       "my foot hurts",
@@ -9562,7 +9562,7 @@
     "level": 3,
     "syllabusId": 716,
     "pinyin": "jīn",
-    "meaning": "measure word for weight: jin (500 grams)",
+    "meaning": "jin, a unit of weight equal to 500 g in mainland China",
     "usage": [
       "两斤苹果",
       "two jin of apples",
@@ -10138,7 +10138,7 @@
     "level": 3,
     "syllabusId": 768,
     "pinyin": "máo",
-    "meaning": "measure word for money: mao (one tenth of a yuan); hair; wool",
+    "meaning": "one tenth of a yuan (informal), hair or wool",
     "usage": [
       "五毛钱",
       "five mao",
@@ -10149,7 +10149,7 @@
     "level": 3,
     "syllabusId": 769,
     "pinyin": "mǐ",
-    "meaning": "measure word for length: meter; rice",
+    "meaning": "metre or rice",
     "usage": [
       "走了一百米",
       "walked one hundred metres",
@@ -10545,7 +10545,7 @@
     "level": 3,
     "syllabusId": 801,
     "pinyin": "qǐ",
-    "meaning": "to rise; to get up; measure word for cases",
+    "meaning": "starting from, to rise, classifier for cases",
     "usage": [
       "站起身",
       "stand up",
@@ -10964,7 +10964,7 @@
     "level": 3,
     "syllabusId": 836,
     "pinyin": "shōu",
-    "meaning": "to receive; to collect",
+    "meaning": "to receive, accept or collect",
     "usage": [
       "收衣服",
       "bring in the laundry",
@@ -12082,7 +12082,7 @@
     "level": 3,
     "syllabusId": 931,
     "pinyin": "yǐshàng",
-    "meaning": "above; more than",
+    "meaning": "at least, at or above",
     "usage": [
       "十岁以上",
       "aged ten or over",
@@ -12115,7 +12115,7 @@
     "level": 3,
     "syllabusId": 934,
     "pinyin": "yǐxià",
-    "meaning": "below; less than",
+    "meaning": "at most, at or below",
     "usage": [
       "十岁以下",
       "aged ten or under",
@@ -12223,7 +12223,7 @@
     "level": 3,
     "syllabusId": 943,
     "pinyin": "yóuxiāng",
-    "meaning": "mailbox; email",
+    "meaning": "mailbox or email address",
     "usage": [
       "打开邮箱",
       "open your inbox",
@@ -12385,7 +12385,7 @@
     "level": 3,
     "syllabusId": 956,
     "pinyin": "yuán",
-    "meaning": "member; person in a field",
+    "meaning": "member, suffix for a person’s role or job",
     "usage": [
       "服务员",
       "service attendant",
@@ -12519,7 +12519,7 @@
     "syllabusId": 968,
     "hanzi": "长",
     "pinyin": "zhǎng",
-    "meaning": "to grow; elder; chief",
+    "meaning": "to grow, to look (长得), elder or head",
     "usage": [
       "孩子长高了",
       "the child has grown taller",
@@ -12630,7 +12630,7 @@
     "level": 3,
     "syllabusId": 979,
     "pinyin": "zhǐyǒu",
-    "meaning": "only if; only when",
+    "meaning": "only, only if or only when",
     "usage": [
       "只有我知道",
       "only I know",

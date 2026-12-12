@@ -1,6 +1,7 @@
-import { reducedMotion } from "./motion.ts";
 import { createWordHighlight } from "./wordHighlight.ts";
 import { escapeText } from "./text.ts";
+
+export const pageSize = 8;
 
 type WordListOptions = {
   words: readonly string[];
@@ -10,17 +11,6 @@ type WordListOptions = {
   openWord: (id: string, control: string) => void;
   changePage: (page: number) => void;
 };
-
-function animateRows(rows: NodeListOf<HTMLElement>, direction: number) {
-  if (reducedMotion.matches) return;
-  const offset = direction ? `translateX(${direction * 8}px)` : "translateY(6px)";
-  rows.forEach((row, index) => {
-    row.animate([
-      { opacity: .25, transform: offset },
-      { opacity: 1, transform: "none" },
-    ], { duration: 180, delay: index * 16, easing: "ease-out", fill: "backwards" });
-  });
-}
 
 function bindRows(rowsList: HTMLUListElement, openWord: WordListOptions["openWord"]) {
   const highlight = createWordHighlight();
@@ -49,11 +39,10 @@ function bindRows(rowsList: HTMLUListElement, openWord: WordListOptions["openWor
 
 export function renderWordList(container: HTMLElement, options: WordListOptions) {
   const { words, direction, readWord, openWord, changePage } = options;
-  const pageSize = 8;
   const pageCount = Math.ceil(words.length / pageSize);
+  const motion = direction === undefined ? "" : ` data-direction="${direction}"`;
   if (!pageCount) {
-    container.innerHTML = '<p class="bank-empty">Add your first class word.</p>';
-    if (direction !== undefined) animateRows(container.querySelectorAll(".bank-empty"), direction);
+    container.innerHTML = `<p class="bank-empty"${motion}>Add your first class word.</p>`;
     return 0;
   }
   const page = Math.min(options.page, pageCount - 1);
@@ -72,15 +61,15 @@ export function renderWordList(container: HTMLElement, options: WordListOptions)
   const pager = pageCount > 1
     ? `<div class="bank-pager" role="navigation" aria-label="Word Bank pages">${pages.join("")}</div>`
     : "";
-  const rows = words.slice(page * pageSize, (page + 1) * pageSize).map(id => {
+  const rows = words.slice(page * pageSize, (page + 1) * pageSize).map((id, index) => {
     const { hanzi, pinyin, sense } = readWord(id);
     const key = escapeText(id);
-    return `<li><button data-word="${key}" id="entry-${key}">
+    return `<li style="--row-index:${index}"><button data-word="${key}" id="entry-${key}">
       <span lang="zh-Hans">${escapeText(hanzi)}</span>
       <span class="bank-pinyin" lang="zh-Latn">${escapeText(pinyin)}${sense ? `<span lang="en"> · ${escapeText(sense)}</span>` : ""}</span>
       <span aria-hidden="true">›</span></button></li>`;
   }).join("");
-  container.innerHTML = `<ul class="list">${rows}</ul>${pager}`;
+  container.innerHTML = `<ul class="list"${motion}>${rows}</ul>${pager}`;
   const list = container.querySelector("ul")!;
   list.style.setProperty("--page-size", String(pageSize));
   bindRows(list, openWord);
@@ -91,7 +80,6 @@ export function renderWordList(container: HTMLElement, options: WordListOptions)
       else list.querySelector("button")?.focus();
     };
   });
-  if (direction !== undefined) animateRows(list.querySelectorAll("li"), direction);
   if (direction) list.querySelector("button")?.focus();
   return page;
 }

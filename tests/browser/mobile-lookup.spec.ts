@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { progressKey } from "../../src/storage.ts";
-import { fresh } from "../../src/review.ts";
+import { examples } from "../../src/vocabulary.ts";
+import { fresh, start } from "../../src/review.ts";
 import { readProgress, seedProgress } from "./helpers/progress.ts";
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -78,4 +79,37 @@ test("moving the review highlight across wrapped lines fades it in place", async
     return (animation.effect as KeyframeEffect).getKeyframes().map(frame => frame.opacity);
   });
   expect(frames).toEqual(["0.25", "1"]);
+});
+
+test("the two adjacent 长 tokens open their own definitions and share one guide", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 730 });
+  const saved = fresh();
+  start(saved, "长#968", examples("长#968"));
+  await seedProgress(page, saved);
+  const requests: string[] = [];
+  page.on("request", request => {
+    if (request.url().includes("/hanzi/")) requests.push(request.url());
+  });
+  const words = page.getByRole("button", { name: "长", exact: true });
+  await words.nth(1).focus();
+  await expect(page.locator("#entry .pinyin")).toHaveText("cháng");
+  await page.locator("#entry").tap();
+  await expect(page.locator(".headword p")).toHaveText("long");
+  await expect(page.locator(".other-meanings p")).toHaveText("zhǎng to grow, to look (长得), elder or head");
+  await page.locator(".writing-guide summary").tap();
+  await expect(page.locator(".strokes li")).toHaveCount(4);
+  const guide = await page.locator(".character-facts").innerText();
+  await page.locator("#back").tap();
+  await expect(words.nth(1)).toBeFocused();
+  expect((await readProgress(page)).prompt.looked).toBe(false);
+  await words.first().tap();
+  await expect(page.locator(".headword em")).toHaveText("zhǎng");
+  await expect(page.locator(".other-meanings p")).toHaveText("cháng long");
+  await page.locator(".writing-guide summary").tap();
+  await expect(page.locator(".character-facts")).toHaveText(guide, { useInnerText: true });
+  expect(requests).toHaveLength(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.locator("#practise").tap();
+  await expect(page.locator(".target")).toHaveText("长");
+  expect((await readProgress(page)).prompt).toMatchObject({ word: "长#968", looked: true });
 });

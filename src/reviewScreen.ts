@@ -8,6 +8,7 @@ type ReviewOptions = {
   custom?: CustomWord;
   creditedWords: string[];
   personal: boolean;
+  level?: number;
   onLookup: (prompt: Prompt) => void;
   onOpenWord: (word: string, index: number) => void;
   onNext: (prompt: Prompt) => Promise<void>;
@@ -21,7 +22,9 @@ export function renderReview(main: HTMLElement, options: ReviewOptions): ReviewV
   if (!prompt) {
     main.innerHTML = options.personal
       ? '<section class="page"><h1 class="review-empty" tabindex="-1">You’ve reviewed your personal words.</h1><button class="primary" id="extra">Keep practising HSK</button></section>'
-      : '<section class="page"><p class="review-empty" tabindex="-1">You’ve reviewed every word in these levels today.</p></section>';
+      : '<section class="page"><p class="review-empty" tabindex="-1">' +
+        (options.level ? 'You’ve practised every HSK ' + options.level + ' word today.' :
+          'You’ve reviewed every word in these levels today.') + '</p></section>';
     const extra = main.querySelector<HTMLButtonElement>("#extra");
     if (extra) extra.onclick = options.onExtra;
     return;

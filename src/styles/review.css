@@ -1,5 +1,24 @@
 .review-empty { text-align: center; }
 
+.practice-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 24rem);
+  margin: .75rem auto 0;
+  padding: 0 .25rem .5rem .85rem;
+  color: var(--muted);
+  font-size: .92rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+#end-practice {
+  border: 1px solid color-mix(in srgb, var(--jade) 44%, var(--bg));
+  padding-inline: .82rem;
+}
+
 .reading-area { display: contents; }
 .reading-area .prompt-row { grid-row: 1; container-type: inline-size; }
 .sentence {
@@ -48,7 +67,10 @@
   place-self: start center;
 }
 .gloss {
-  width: min(100%, 18rem);
+  /* Keep the entire bamboo stack and count visible on narrow screens. */
+  width: min(100% - 2.75rem, 18rem);
+  justify-self: start;
+  margin-inline-start: max(2.75rem, (100% - 18rem) / 2);
   padding-top: 1rem;
   min-height: 74px;
 }

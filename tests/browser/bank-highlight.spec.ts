@@ -31,6 +31,10 @@ test("the Word Bank reuses one moving highlight and respects reduced motion", as
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.locator("#collection").focus();
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Practise HSK 3" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("searchbox")).toBeFocused();
+  await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await expect(rows.nth(1)).toBeFocused();
   await expect(rows.nth(1).locator(".word-highlight")).toHaveCount(1);

@@ -81,10 +81,22 @@
 .collection-header { padding-bottom: .375rem; border-bottom: 1px solid var(--line); }
 .collection-actions { display: flex; gap: .25rem; margin-inline-start: auto; }
 .collection-actions .plain { padding-inline: .6rem; }
-#add-word { background: var(--tint); }
+@media (max-width: 380px) {
+  .collection-actions .plain, .capture .bank-tools { font-size: .9rem; }
+  .collection-actions .plain, .capture #done { padding-inline: .45rem; }
+}
+#add-word, #practise-level { background: var(--tint); }
 .capture .bank-tools { margin-bottom: .35rem; }
 .capture .bank-tools label { margin: 0; }
 @media (prefers-reduced-motion: no-preference) {
+  .list[data-direction="1"] { --start: translateX(8px); }
+  .list[data-direction="-1"] { --start: translateX(-8px); }
+  .list[data-direction] > li, .bank-empty[data-direction] {
+    animation: row-in 180ms ease-out calc(var(--row-index, 0) * 16ms) backwards;
+  }
+  @keyframes row-in {
+    from { opacity: .25; transform: var(--start, translateY(6px)); }
+  }
   .capture { animation: capture-in 160ms ease-out; }
   @keyframes capture-in { from { opacity: 0; } to { opacity: 1; } }
 }
@@ -93,9 +105,10 @@
 .bank-empty { margin: 0; padding: 1.5rem .85rem; color: var(--muted); text-align: center; }
 .match-text { overflow-wrap: anywhere; }
 .capture label { display: block; margin: .8rem 0 .4rem; font-weight: 600; }
-.capture input { box-sizing: border-box; width: 100%; min-height: 46px; padding: .6rem .8rem; border: 1px solid var(--line);
+#bank-search { margin-bottom: .5rem; }
+.bank-body input { box-sizing: border-box; width: 100%; min-height: 46px; padding: .6rem .8rem; border: 1px solid var(--line);
   color: var(--ink); background: var(--bg); border-radius: .7rem; font: inherit; }
-.capture input:focus-visible { outline: 2px solid var(--jade); }
+.bank-body input:focus-visible { outline: 2px solid var(--jade); }
 .matches { list-style: none; padding: 0; margin: 0; }
 .matches li { padding-block: .5rem; border-bottom: 1px solid var(--soft); }
 .matches button:hover { background: var(--tint); }

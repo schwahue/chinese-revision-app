@@ -47,7 +47,7 @@
   overflow-wrap: anywhere;
 }
 .role > :first-child { align-self: end; }
-.role small, .memory-cue h2 {
+.role small, .other-meanings h2, .memory-cue h2 {
   display: block;
   margin: 0 0 .35rem;
   font-size: .83rem;
@@ -59,7 +59,9 @@
 .role h2 { font-size: clamp(1.4rem, 4vw, 1.7rem); }
 .usage h2 { color: var(--blue); }
 .measure h2 { color: var(--amber); }
-.role p { margin: 0; line-height: 1.45; }
+.other-meanings { margin-top: 1.25rem; }
+.other-meanings span { color: var(--muted); margin-inline-end: .4rem; }
+.role p, .other-meanings p { margin: 0; line-height: 1.45; }
 .learning { margin-top: 1.6rem; }
 .memory-cue { padding: .85rem 1rem; border-radius: .7rem; background: var(--soft); }
 .memory-cue p { margin: 0; line-height: 1.5; }

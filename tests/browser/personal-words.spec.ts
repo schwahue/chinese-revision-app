@@ -1,24 +1,32 @@
-import { expect, test, type Page } from "@playwright/test";
-import { readProgress, seedProgress } from "./helpers/progress.ts";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { holdWriter, readProgress, releaseWriter, seedProgress, waitForWriters } from "./helpers/progress.ts";
 import { progressKey } from "../../src/storage.ts";
 import { fresh, localDay } from "../../src/review.ts";
 
 const btn = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const selection = (input: Locator) => input.evaluate((el: HTMLInputElement) => [el.selectionStart, el.selectionEnd]);
+
+const customId = "custom-caffeine";
+function customProgress() {
+  const saved = fresh();
+  saved.myWords = [customId];
+  saved.custom[customId] = { hanzi: "咖啡因", pinyin: "kāfēiyīn" };
+  return saved;
+}
 
 test("add catalogue matches only and review them alongside an existing custom word", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: "dark" });
-  const saved = fresh();
-  const customId = "custom-caffeine";
-  saved.myWords = [customId];
-  saved.custom[customId] = { hanzi: "咖啡因", pinyin: "kāfēiyīn" };
-  await seedProgress(page, saved);
+  await seedProgress(page, customProgress());
   await btn(page, "Word Bank").click();
   await btn(page, "Add word").click();
   await page.getByLabel("Search by pinyin").fill("xuexi");
   await expect(btn(page, "Add a different word")).toHaveCount(0);
   await btn(page, "Add 学习 xuéxí").press("Enter");
   await expect(btn(page, "Added 学习 xuéxí")).toBeVisible();
+  await expect(page.locator(".capture [role=status]")).toHaveText("学习 added to Personal.");
+  await expect(page.locator("#query")).toBeFocused();
+  expect(await selection(page.locator("#query"))).toEqual([0, 5]);
   await page.getByLabel("Search by pinyin").fill("kāfēiyīn");
   await expect(page.getByRole("status").filter({ hasText: "No HSK matches." })).toBeVisible();
   await expect(btn(page, "Add custom word")).toHaveCount(0);
@@ -104,9 +112,15 @@ test("catalogue search preserves sense selection after IME composition", async (
     el.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
   });
   await btn(page, "Add 还 huán").click();
+  await expect(btn(page, "Added 还 huán")).toBeDisabled();
+  await input.fill("还");
+  await btn(page, "Add 还 hái").press("Enter");
+  await expect(btn(page, "Added 还 hái")).toBeDisabled();
+  await btn(page, "Added 还 hái").dispatchEvent("click");
   await btn(page, "Done").click();
   await expect(page.locator('[data-word="还#678"]')).toBeVisible();
-  expect((await readProgress(page)).myWords).toEqual(["还#678"]);
+  await expect(page.locator('[data-word="还"]')).toBeVisible();
+  expect((await readProgress(page)).myWords).toEqual(["还#678", "还"]);
   expect((await readProgress(page)).custom).toEqual({});
 });
 
@@ -217,4 +231,321 @@ test("starting Personal retains an eligible displayed prompt even when another w
   await btn(page, "Review personal words").click();
   await expect(page.locator(".custom-head")).toHaveText("咖啡因");
   expect((await readProgress(page)).prompt).toEqual(progress.prompt);
+});
+
+// Register after startup so the app's storage listener queues its own update first.
+async function observeProgress(page: Page) {
+  const change = await page.evaluateHandle(key => {
+    const state = { synced: false };
+    window.addEventListener("storage", function observe(event) {
+      if (event.key !== key) return;
+      window.removeEventListener("storage", observe);
+      void navigator.locks.request(key, () => {}).then(() => { state.synced = true; });
+    });
+    return state;
+  }, progressKey);
+  return () => expect.poll(() => change.evaluate(state => state.synced)).toBe(true);
+}
+
+async function correctWord(page: Page, word: "咖啡豆" | "学习") {
+  await btn(page, "Word Bank").click();
+  await page.locator(`[data-word="${customId}"]`).click();
+  await btn(page, "Edit word").click();
+  await page.getByLabel("Chinese characters").fill(word);
+  await page.getByLabel("Pinyin", { exact: true }).fill(word === "学习" ? "xuéxí" : "kāfēidòu");
+  await btn(page, "Save word").click();
+  if (word === "学习") await page.locator(".matches button").click();
+}
+
+async function queueBehindEdit(page: Page, word: "咖啡豆" | "学习", action: string, screen = "Review") {
+  await expect(page.locator(".custom-head")).toHaveText("咖啡因");
+  const editor = await page.context().newPage();
+  await editor.goto("/");
+  await expect(editor.locator(".custom-head")).toHaveText("咖啡因");
+  const synced = await observeProgress(page);
+  await holdWriter(editor);
+  try {
+    await correctWord(editor, word);
+    await waitForWriters(page, 1);
+    await btn(page, action).click();
+    await waitForWriters(page, 2);
+    if (screen === "Personal") await btn(page, "Word Bank").click();
+  } finally {
+    await releaseWriter(editor);
+  }
+  await synced();
+}
+
+for (const action of ["Next", "Show pinyin"]) {
+  test(`an edited prompt ignores queued ${action} and accepts the fresh action`, async ({ page }) => {
+    const saved = customProgress();
+    const looked = action === "Next";
+    saved.prompt = { kind: "word", id: "old", word: customId, looked, personal: true };
+    await seedProgress(page, saved);
+    await queueBehindEdit(page, "咖啡豆", action);
+    await expect(page.locator(".custom-head")).toHaveText("咖啡豆");
+    const state = await readProgress(page);
+    expect(state).toMatchObject({ credited: [], prompt: { word: customId, looked } });
+    expect(state.prompt.id).not.toBe("old");
+    expect(state.history).toEqual({});
+    await btn(page, action).click();
+    if (action === "Next") {
+      await expect(btn(page, "Keep practising HSK")).toBeVisible();
+      expect(await readProgress(page)).toMatchObject({ credited: [customId], history: { [customId]: { visits: 1 } } });
+    } else {
+      await expect(page.locator("#pronunciation")).toBeVisible();
+      await expect(page.locator("#pronunciation")).toHaveText("kāfēidòu");
+      await expect.poll(async () => (await readProgress(page)).prompt.looked).toBe(true);
+    }
+  });
+}
+
+for (const word of ["咖啡豆", "学习"] as const) {
+  test(`Personal opened during queued Next reflects the change to ${word}`, async ({ page }) => {
+    const saved = customProgress();
+    saved.prompt = { kind: "word", id: "old", word: customId, looked: false, personal: true };
+    await seedProgress(page, saved);
+    await queueBehindEdit(page, word, "Next", "Personal");
+    const state = await readProgress(page);
+    const id = word === "学习" ? word : customId;
+    expect(state.myWords).toEqual([id]);
+    expect(state.history).toEqual({});
+    expect(state.credited).toEqual([]);
+    if (word === "学习") {
+      expect(state.custom[customId]).toBeUndefined();
+      await expect(page.locator(`[data-word="${customId}"]`)).toHaveCount(0);
+    }
+    const row = page.locator(`[data-word="${id}"]`);
+    await expect(row).toContainText(word);
+    await row.click();
+    await expect(page.locator(".headword h1")).toHaveText(word);
+    await expect(page.locator(".headword em")).toHaveText(word === "学习" ? "xuéxí" : "kāfēidòu");
+  });
+}
+
+test("Personal keeps the focused row when another tab earns a credit or removes a different word", async ({ page, context }) => {
+  const saved = fresh();
+  saved.myWords = ["学习", "地图"];
+  await seedProgress(page, saved);
+  await expect(page.locator(".target")).toHaveText("学习");
+  const other = await context.newPage();
+  await other.goto("/");
+  await expect(other.locator(".target")).toHaveText("学习");
+  await btn(page, "Word Bank").click();
+  const row = await page.locator('[data-word="地图"]').elementHandle();
+  await row!.focus();
+  const synced = await observeProgress(page);
+  await btn(other, "Next").click();
+  await synced();
+  expect((await readProgress(page)).credited).toEqual(["学习"]);
+  expect(await row!.evaluate(el => el.isConnected && el === document.activeElement)).toBe(true);
+  await btn(other, "Word Bank").click();
+  await other.locator('[data-word="学习"]').click();
+  await btn(other, "Remove from Personal").click();
+  await expect(page.locator('[data-word="学习"]')).toHaveCount(0);
+  await expect(page.locator('[data-word="地图"]')).toBeFocused();
+});
+
+async function delayedAdd<T>(page: Page, whileQueued: (input: Locator) => Promise<T>) {
+  await btn(page, "Word Bank").click();
+  await btn(page, "Add word").click();
+  const input = page.getByLabel("Search by pinyin");
+  await input.fill("xuexi");
+  return delayedAction(page, "Add 学习 xuéxí", () => whileQueued(input));
+}
+
+async function delayedAction<T>(page: Page, action: string, whileQueued: () => Promise<T>) {
+  const blocker = await page.context().newPage();
+  await blocker.goto("/favicon.png");
+  await holdWriter(blocker);
+  try {
+    await btn(page, action).click();
+    await waitForWriters(page, 1);
+    return await whileQueued();
+  } finally {
+    await releaseWriter(blocker);
+    await page.evaluate(key => navigator.locks.request(key, () => {}), progressKey);
+  }
+}
+
+test("delayed Add followed by Done updates Personal and keeps focus on Add word", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".target")).toBeVisible();
+  await delayedAdd(page, () => btn(page, "Done").click());
+  expect((await readProgress(page)).myWords).toEqual(["学习"]);
+  await expect(page.locator('[data-word="学习"]')).toBeVisible();
+  await expect(btn(page, "Review personal words")).toBeVisible();
+  await expect(btn(page, "Add word")).toBeFocused();
+});
+
+test("delayed Add preserves the original reveal button and reading after Home", async ({ page }) => {
+  await seedProgress(page, customProgress());
+  await expect(page.locator(".custom-head")).toHaveText("咖啡因");
+  const reveal = await delayedAdd(page, async () => {
+    await page.locator("#home").click();
+    const button = await btn(page, "Show pinyin").elementHandle();
+    await button!.click();
+    await waitForWriters(page, 2);
+    return button!;
+  });
+  expect(await readProgress(page)).toMatchObject({ myWords: [customId, "学习"], prompt: { word: customId, looked: true } });
+  await expect(page.locator("#pronunciation")).toBeVisible();
+  await expect(page.locator("#pronunciation")).toHaveText("kāfēiyīn");
+  expect(await reveal.evaluate(el => el.isConnected && el === document.activeElement)).toBe(true);
+});
+
+test("Review reflects a remote credit, its corrected label and new words after catching up", async ({ page, context }) => {
+  const saved = customProgress();
+  saved.myWords.push("custom-milk");
+  saved.custom["custom-milk"] = { hanzi: "牛奶茶", pinyin: "niúnǎichá" };
+  await seedProgress(page, saved);
+  await expect(page.locator(".custom-head")).toHaveText("咖啡因");
+  const other = await context.newPage();
+  await other.goto("/");
+  await btn(other, "Next").click();
+  await expect(page.locator(".custom-head")).toHaveText("牛奶茶");
+  await btn(page, "Show pinyin").click();
+  await expect(page.locator(".word-slice")).toHaveAttribute("title", "咖啡因");
+  await correctWord(other, "咖啡豆");
+  await expect(page.locator(".word-slice")).toHaveAttribute("title", "咖啡豆");
+  await expect(page.locator("#pronunciation")).toBeVisible();
+  await expect(btn(page, "Hide pinyin")).toBeFocused();
+  await btn(page, "Next").click();
+  await expect(btn(page, "Keep practising HSK")).toBeVisible();
+  await btn(other, "Add word").click();
+  await other.getByLabel("Search by pinyin").fill("ditu");
+  await btn(other, "Add 地图 dìtú").click();
+  await expect(page.locator(".target")).toHaveText("地图");
+});
+
+test("delayed Add leaves the new search results, status and caret alone", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".target")).toBeVisible();
+  const input = await delayedAdd(page, async query => {
+    await query.fill("ditu");
+    await query.press("End");
+    return query;
+  });
+  expect((await readProgress(page)).myWords).toEqual(["学习"]);
+  await expect(btn(page, "Add 地图 dìtú")).toBeEnabled();
+  await expect(page.locator(".capture [role=status]")).toBeEmpty();
+  await expect(input).toBeFocused();
+  expect(await selection(input)).toEqual([4, 4]);
+  await page.keyboard.type("a");
+  await expect(input).toHaveValue("ditua");
+});
+
+test("delayed Add preserves Chinese composition and ignores Add until composition ends", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".target")).toBeVisible();
+  const input = await delayedAdd(page, async query => {
+    await query.focus();
+    await query.evaluate((el: HTMLInputElement) => {
+      el.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      el.value = "地图";
+      el.dispatchEvent(new InputEvent("input", { bubbles: true, isComposing: true }));
+    });
+    await btn(page, "Add 学校 xuéxiào").dispatchEvent("click");
+    return query;
+  });
+  expect((await readProgress(page)).myWords).toEqual(["学习"]);
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("地图");
+  expect(await selection(input)).toEqual([2, 2]);
+  await expect(page.locator(".capture [role=status]")).toBeEmpty();
+  await expect(btn(page, "Added 学习 xuéxí")).toBeDisabled();
+  await input.dispatchEvent("compositionend");
+  await btn(page, "Add 地图 dìtú").click();
+  await expect(btn(page, "Added 地图 dìtú")).toBeDisabled();
+  expect((await readProgress(page)).myWords).toEqual(["学习", "地图"]);
+});
+
+test("Back finds the same Personal word after another tab moves it to the previous page", async ({ page, context }) => {
+  const saved = fresh();
+  saved.myWords = ["地图", "猫", "狗", "我", "你", "他", "她", "花", "花#357", "谁"];
+  await seedProgress(page, saved);
+  await btn(page, "Word Bank").click();
+  await btn(page, "Page 2").click();
+  const spend = page.locator('[data-word="花#357"]');
+  await spend.press("Enter");
+  await expect(page.locator(".headword p")).toContainText("to spend");
+  await expect(page.locator(".other-meanings p")).toHaveText("huā flower");
+  const other = await context.newPage();
+  await other.goto("/");
+  await btn(other, "Word Bank").click();
+  await other.locator('[data-word="地图"]').click();
+  const synced = await observeProgress(page);
+  await btn(other, "Remove from Personal").click();
+  await synced();
+  await page.locator("#back").click();
+  await expect(spend).toBeFocused();
+  await expect(btn(page, "Page 1")).toHaveAttribute("aria-current", "page");
+
+  const pager = btn(page, "Page 2");
+  await pager.focus();
+  await btn(other, "Add word").click();
+  await other.locator("#query").fill("ditu");
+  const added = await observeProgress(page);
+  await btn(other, "Add 地图 dìtú").click();
+  await added();
+  await expect(pager).toBeFocused();
+});
+
+test("search replaces results and adds the chosen 花 sense once", async ({ page }) => {
+  await page.goto("/");
+  await btn(page, "Word Bank").click();
+  await btn(page, "Add word").click();
+  const query = page.getByLabel("Search by pinyin");
+  await query.fill("hua");
+  await query.fill("shui2");
+  await expect(btn(page, "Add 谁 shéi/shuí")).toBeVisible();
+  await query.fill("花");
+  await expect(btn(page, "Add 花 huā flower")).toBeVisible();
+  const add = btn(page, "Add 花 huā spend");
+  await add.evaluate(button => { button.click(); button.click(); });
+  await expect(btn(page, "Added 花 huā spend")).toBeDisabled();
+  await expect(btn(page, "Add 花 huā flower")).toBeEnabled();
+  await expect(query).toBeFocused();
+  expect((await readProgress(page)).myWords).toEqual(["花#357"]);
+  await btn(page, "Done").click();
+  await page.locator('[data-word="花#357"]').press("Enter");
+  await expect(page.locator(".headword p")).toContainText("to spend");
+  await page.locator("#practise").click();
+  await expect(page.locator(".target")).toHaveText("花");
+  expect((await readProgress(page)).prompt.word).toBe("花#357");
+});
+
+for (const action of ["Review personal words", "Keep practising HSK"]) {
+  test(`a delayed ${action} keeps the newer search open`, async ({ page }) => {
+    const saved = fresh();
+    saved.myWords = ["学习"];
+    await seedProgress(page, saved);
+    const fromBank = action === "Review personal words";
+    if (fromBank) await btn(page, "Word Bank").click();
+    else await btn(page, "Next").click();
+    await delayedAction(page, action, async () => {
+      if (!fromBank) await btn(page, "Word Bank").click();
+      await btn(page, "Add word").click();
+      await page.locator("#query").fill("ditu");
+    });
+    expect((await readProgress(page)).extraHSK).toBe(!fromBank);
+    await expect(page.locator("#query")).toHaveValue("ditu");
+    await expect(page.locator("#query")).toBeFocused();
+  });
+}
+
+test("a delayed removal leaves a different word and guide open", async ({ page }) => {
+  const saved = fresh();
+  saved.myWords = ["学习", "地图"];
+  await seedProgress(page, saved);
+  await btn(page, "Word Bank").click();
+  await page.locator('[data-word="学习"]').click();
+  await delayedAction(page, "Remove from Personal", async () => {
+    await page.locator("#back").click();
+    await page.locator('[data-word="地图"]').click();
+    await page.locator("summary").first().click();
+  });
+  expect((await readProgress(page)).myWords).toEqual(["地图"]);
+  await expect(page.locator(".headword h1")).toHaveText("地图");
+  await expect(page.locator("details[open] .strokes")).toBeVisible();
 });

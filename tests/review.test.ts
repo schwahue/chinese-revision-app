@@ -1,7 +1,8 @@
 import test from "node:test";
 import { createHash } from "node:crypto";
+import { characterAssetPath } from "../src/characterAssetPath.ts";
 import contexts from "../src/practice-sentences.json" with { type: "json" };
-import { examples, label, reviewPool, targets } from "../src/vocabulary.ts";
+import { examples, label, reviewPool, sentenceText, targets } from "../src/vocabulary.ts";
 import assert from "node:assert/strict";
 import words from "../src/words.json" with { type: "json" };
 import {
@@ -57,7 +58,7 @@ test("every catalogue entry has a usage example", () => {
 
 test("every entry has contextual practice and every Chinese token opens the correct entry", () => {
   const lines = [...targets.flatMap(w => words[w].examples), ...contexts];
-  assert.equal(new Set(lines).size, lines.length);
+  assert.equal(new Set(lines.map(sentenceText)).size, lines.length);
   for (const line of lines) {
     for (const token of line.split(" ")) {
       if (/\p{Script=Han}/u.test(token)) assert.ok(Object.hasOwn(words, token), line);
@@ -141,21 +142,24 @@ test("a delayed visit keeps the new day's credits and compares due dates on the 
   s.history["借"] = { last: localDay(day(1)), due: s.day, step: 1, visits: 1 };
   start(s, "借", examples("借"));
   assert.equal(advance(s, day(1), s.day), null);
-  assert.deepEqual(s.history["借"], { last: localDay(day(1)), due: localDay(day(2)), step: 1, visits: 2 });
+  assert.deepEqual(s.history["借"], {
+    last: localDay(day(1)), due: localDay(day(2)), step: 1, visits: 2, lastExample: examples("借")[1],
+  });
   assert.deepEqual(s.credited, ["书"]);
   assert.equal(s.day, localDay(day(2)));
 });
 
 test("every entry has complete writing steps", async () => {
   const { default: { characters } } = await import("../data/characters.json", { with: { type: "json" } });
-  for (const word of Object.keys(words)) {
-    for (const c of label(word)) {
-      const guide = characters[c];
-      assert.ok(guide?.radical && guide.structure && guide.strokes.length, c);
-      for (const [outline, x, y] of guide.strokes) {
-        assert.match(outline, /^M[\d .-]/);
-        assert.ok(Number.isFinite(x) && Number.isFinite(y));
-      }
+  const glyphs = new Set(Object.keys(words).map(label).join(""));
+  assert.deepEqual(new Set(Object.keys(characters)), glyphs);
+  assert.equal(new Set([...glyphs].map(characterAssetPath)).size, glyphs.size);
+  for (const c of glyphs) {
+    const guide = characters[c];
+    assert.ok(guide?.radical && guide.structure && guide.strokes.length, c);
+    for (const [outline, x, y] of guide.strokes) {
+      assert.match(outline, /^M[\d .-]/);
+      assert.ok(Number.isFinite(x) && Number.isFinite(y));
     }
   }
   assert.equal(characters.借.strokes.length, 10);
@@ -176,4 +180,60 @@ test("sentence rotation skips the previous displayed text when another example e
   advance(s);
   start(s, "它", ["它 很 有用 。"]);
   assert.equal(s.prompt?.kind !== "word" && s.prompt?.sentence, "它 很 有用 。");
+});
+
+test("every entry opens with two distinct contexts within its level", () => {
+  const missing: string[] = [];
+  const above: string[] = [];
+  for (const [id, entry] of Object.entries(words)) {
+    const firstTwo = examples(id).slice(0, 2);
+    if (new Set(firstTwo.map(sentenceText)).size < 2) missing.push(id);
+    if (firstTwo.some(line => line.split(" ").some(token => words[token]?.level > entry.level))) above.push(id);
+  }
+  assert.deepEqual(missing, []);
+  assert.deepEqual(above, []);
+});
+
+test("rotation respects the level and the last completed example when a sentence is shared", () => {
+  for (const [word, entry] of Object.entries(words)) {
+    const lines = examples(word);
+    const withinLevel = (line: string) => line.split(" ").every(token => !words[token] || words[token].level <= entry.level);
+    const easy = lines.filter(withinLevel);
+    // Force a collision at either opening position, with a different sentence between visits.
+    for (const collision of [0, 1]) {
+      const s = fresh();
+      if (collision === 0) s.lastSentence = sentenceText(lines[0]);
+      start(s, word, lines);
+      const first = s.prompt.sentence;
+      assert.ok(withinLevel(first), word);
+      assert.notEqual(sentenceText(first), s.lastSentence, word);
+      advance(s);
+      s.lastSentence = collision === 1 ? sentenceText(lines[1]) : undefined;
+      start(s, word, lines);
+      const second = s.prompt.sentence;
+      assert.ok(withinLevel(second), word);
+      assert.notEqual(sentenceText(second), s.lastSentence, word);
+      if (easy.length > 2 || collision === 0) assert.notEqual(first, second, word);
+      advance(s);
+      s.lastSentence = undefined;
+      start(s, word, lines);
+      assert.notEqual(s.prompt.sentence, second, word);
+    }
+  }
+});
+
+test("definitions cover the senses used in review", () => {
+  assert.match(words.出.meaning, /contribute/);
+  assert.match(words.正.meaning, /currently/);
+  assert.match(words.着.meaning, /state/);
+  assert.match(words.分.meaning, /point/);
+});
+
+test("the three classroom supplies do not repeat the same prompt back to back", () => {
+  const s = fresh();
+  for (const word of ["包", "笔", "本子"]) {
+    start(s, word, examples(word), true);
+    assert.notEqual(sentenceText(s.prompt.sentence), s.lastSentence);
+    advance(s);
+  }
 });

@@ -14,7 +14,7 @@ function restore(raw: string | null): Pass {
     const p = JSON.parse(raw);
     if (choices(p.first) && p.first.length <= questions.length &&
       (p.retry === null || (p.first.length === questions.length && choices(p.retry) &&
-        p.retry.length <= missed(p).length))) return p;
+        p.retry.length <= missed(p).length))) return { first: p.first, retry: p.retry };
   } catch { /* Ignore an unreadable pilot save. */ }
   return fresh();
 }
@@ -23,13 +23,14 @@ const panel = document.querySelector<HTMLElement>("#pilot")!;
 const notice = document.querySelector<HTMLElement>("#notice")!;
 let pass = fresh();
 let saved: string | null = null;
-let durable = Boolean(navigator.locks);
+let durable = false;
 let started = false;
 function visitOnly() {
   durable = false;
   notice.textContent = "Visit-only practice. Leaving this page will lose this visit’s progress.";
 }
 try {
+  durable = Boolean(navigator.locks);
   if (durable) {
     saved = localStorage.getItem(key);
     pass = restore(saved);
@@ -54,7 +55,8 @@ async function commit(next: Pass, show: () => void) {
           pass = restore(current);
           return false;
         }
-        const raw = JSON.stringify(next);
+        const writeId = crypto.getRandomValues(new Uint32Array(4)).join("-");
+        const raw = JSON.stringify({ ...next, writeId });
         localStorage.setItem(key, raw);
         saved = raw;
         return true;
@@ -106,10 +108,12 @@ function render(focus = true) {
       event.preventDefault();
       const answer = Number(new FormData(form).get("answer"));
       form.onsubmit = e => e.preventDefault();
+      form.querySelector("fieldset")!.disabled = true;
+      const button = form.querySelector("button")!;
+      button.disabled = true;
       const results = [...answers, answer];
       void commit(retry ? { ...pass, retry: results } : { ...pass, first: results }, () => {
-        form.querySelector("fieldset")!.disabled = true;
-        form.querySelector("button")!.remove();
+        button.remove();
         panel.insertAdjacentHTML("beforeend", `<h2 tabindex="-1">${answer === q.correct ? "Correct" : "Incorrect"}</h2>
           <p>Answer: <strong>${q.options[q.correct]}</strong></p><p>${q.reason}</p>`);
         action(results.length === pool.length ? "View results" : "Next question", render);

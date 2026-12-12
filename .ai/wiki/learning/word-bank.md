@@ -1,6 +1,6 @@
 # Word Bank
 
-Updated 2026-11-29
+Updated 2026-12-12
 
 ## Purpose
 
@@ -10,12 +10,16 @@ The Word Bank lets learners browse the bundled vocabulary and collect words for 
 
 All HSK lists 1,000 numbered entries across 125 pages. Levels 1, 2 and 3 contain 300, 200 and 500 entries respectively. Automatic HSK review draws from the saved levels. Entries can display the same Chinese characters while retaining different readings or senses and separate histories. A sentence token such as `还#678` selects a specific entry and displays as 还. [Catalogue and sentence lookup](../../../src/vocabulary.ts)
 
+The selected entry supplies the main meaning, examples and practice action. Other meanings share the page and appear with their pinyin below it. Group by exact written word, so 过 and 过去 stay separate. One character uses the same writing data wherever it occurs, including in older custom entries. [Word page](../../../src/wordDetailScreen.ts)
+
 ## Pronunciation
 
 Review sentence words open the same detail screen as Word Bank rows. Both resolve pronunciation from the selected HSK entry. The speaker appears for entries with a matched human recording. The listener-tested recordings cover both 还 entries and 谁. Saved catalogue entries use the same clips in Personal. [Audio preparation](../../../docs/pronunciation.md)
 
 ## Personal words
 
-**Add word** searches the catalogue by pinyin prefix or exact Chinese headword. Saving a catalogue entry adds its existing ID to Personal, which keeps sentence practice and history shared across collections. Previously saved custom entries can still be edited and reviewed as word-only prompts. When an edit links a custom word to a catalogue entry, the app merges visits, deduplicates daily credits and carries over the appropriate schedule. Removing personal membership preserves review history. See `src/personalBank.ts`, `src/personalWords.ts` and `src/review.ts`.
+Search filters the current collection, including custom Personal entries. **Add word** searches the whole catalogue. Both accept Chinese or pinyin and put exact matches ahead of prefixes. Review lookups and HSK entries offer **Save to Personal**. Saving a catalogue entry adds its existing ID to Personal, which keeps sentence practice and history shared across collections. Previously saved custom entries can still be edited and reviewed as word-only prompts. When an edit links a custom word to a catalogue entry, the app merges visits, deduplicates daily credits and carries over the appropriate schedule. Removing personal membership preserves review history. See `src/personalBank.ts`, `src/personalWords.ts` and `src/review.ts`.
+
+Both *shéi* and *shuí* find 谁. The selected key distinguishes the two 还 entries and both senses of 花. A late Add updates membership even after Done. A new query or active Chinese composition keeps its text and selection. If another tab removes a word, Back and keyboard focus follow any surviving selection to its current page.
 
 The [browser save](../platform/browser-persistence.md) holds both personal membership and custom entries.

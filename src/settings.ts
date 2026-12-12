@@ -72,9 +72,9 @@ export function initSettings(onReturn: () => void, onLeaveStudy: () => void) {
       window.scrollTo(0, 0);
       (navigation === "gear" ? settingsButton : el("settings-title")).focus({ preventScroll: true });
     } else {
-      onReturn();
       window.scrollTo(0, studyScroll);
       settingsButton.focus({ preventScroll: true });
+      onReturn();
     }
     if (!bounds) return;
 

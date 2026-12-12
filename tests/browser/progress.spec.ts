@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { readProgress } from "./helpers/progress.ts";
+import { holdWriter, readProgress } from "./helpers/progress.ts";
 
 import bank from "../../src/words.json" with { type: "json" };
 import { progressKey as key } from "../../src/storage.ts";
@@ -28,15 +28,6 @@ test("two tabs advancing the same displayed prompt credit it once", async ({ pag
   expect(saved.credited).toEqual(["借"]);
   expect(saved.history["借"].visits).toBe(1);
 });
-
-async function holdWriter(page: Page) {
-  await page.evaluate(async k => {
-    const release = new Promise<void>(resolve => window.addEventListener("release-lock", () => resolve(), { once: true }));
-    await new Promise<void>(ready => {
-      void navigator.locks.request(k, () => { ready(); return release; });
-    });
-  }, key);
-}
 
 test("a Next pressed before midnight keeps its date when the writer lock opens tomorrow", async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 10, 21, 23, 59, 59));
@@ -459,6 +450,10 @@ test("Word Bank keyboard entry reaches its filter and a lone headword uses the a
   await page.getByLabel("Word collection").press("h");
   await expect(page.locator("#collection")).toBeFocused();
   await page.locator("#collection").selectOption("3");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Practise HSK 3" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("searchbox")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.locator("[data-word]").first()).toBeFocused();
   const words = Object.keys(bank).filter(w => bank[w].level === 3);

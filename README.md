@@ -2,11 +2,13 @@
 
 A browser-only Chinese revision app with a personal word bank and all 1,000 HSK 3.0 vocabulary items through Level 3.
 
-Open **Word Bank → Personal → Add word**. Search by pinyin and choose **Add** beside the HSK entry you want. Catalogue matches keep their sentence practice and history. Previously saved custom words can still be reviewed and edited.
+Open **Word Bank → Personal → Add word**. Search by pinyin or Chinese and choose **Add** beside the HSK entry you want. Each collection also has its own search field. From Review or an HSK word page, choose **Save to Personal** to add the selected meaning. Catalogue matches keep their sentence practice and history. Previously saved custom words can still be reviewed and edited.
 
-Choose **Review** beside the Personal picker to practise due and unseen words in your list. Choose **Keep practising HSK** when caught up. Review uses the saved HSK levels when the personal list is empty. Both collections share the daily bamboo count. Words and progress are local to this browser profile. Clearing site data resets them. When durable storage or Web Locks are unavailable, the app shows a visit-only notice. Reload older app tabs after upgrading so they join the same saved session.
+To practise one level, choose **HSK 1**, **HSK 2** or **HSK 3** in Word Bank and select **Practise HSK 1** (or the level shown). **Next** stays within that level. **End practice** returns to your usual review. Both share progress.
 
-Open an HSK entry in Word Bank and tap the speaker beside its pinyin. The speaker appears for entries with a bundled human recording matched to the displayed reading. The two 还 entries play *hái* or *huán* according to the selected meaning. For 谁, **Play both readings** plays *shéi* then *shuí*. [Recording credits](public/vocabulary-sources.txt)
+The main **Review** tab resumes your current prompt. Choose **Review personal words** beside the Personal picker to practise due and unseen words in your list. Choose **Keep practising HSK** when caught up. Review uses the saved HSK levels when the personal list is empty. Both collections share the daily bamboo count. Words and progress are local to this browser profile. Clearing site data resets them. When durable storage or Web Locks are unavailable, the app shows a visit-only notice. Reload older app tabs after upgrading so they join the same saved session.
+
+Open an HSK entry to see the selected meaning first, followed by any other meanings of the same written word. Tap the speaker beside its pinyin. The speaker appears for entries with a bundled human recording matched to the displayed reading. The two 还 entries play *hái* or *huán* according to the selected meaning. For 谁, **Play both readings** plays *shéi* then *shuí*. [Recording credits](public/vocabulary-sources.txt)
 
 Open **Settings** with the gear to change the theme or switch Chinese text between 黑体 (default) and 宋体. The preview shows the selected typeface alongside pinyin. Both preferences are saved in this browser.
 
@@ -15,6 +17,7 @@ Open **Settings** with the gear to change the theme or switch Chinese text betwe
 | Start here | What it answers |
 | --- | --- |
 | [Product specification](specification.md) | What happens when I add, review or look up a word? Includes scheduling rules and acceptance scenarios. |
+| [Technical and functional specification](docs/technical-functional-spec.md) | How do word identity, shared writing guides and saves work across screens and tabs? |
 | [Design specification](docs/design-spec.md) | How should the screens, input controls and motion behave? |
 | [Wiki index](.ai/wiki/index.md) | Where can I trace a concept to its implementation and tests? |
 | [Source guide](src/README.md) | Which module owns each operation, and where does it read or write state? |

@@ -13,50 +13,54 @@ export function refreshSearchMembership(root: HTMLElement, myWords: readonly str
     const added = saved.has(id);
     button.textContent = added ? "Added" : "Add";
     button.setAttribute("aria-disabled", String(added));
-    button.setAttribute("aria-label", button.textContent + " " + label(id) + " " + bank[id].pinyin);
+    button.setAttribute("aria-label", [button.textContent, label(id), bank[id].pinyin, bank[id].sense].filter(Boolean).join(" "));
   });
+}
+
+export function bindSearch(input: HTMLInputElement, onChange: (query: string) => void) {
+  let composing = false;
+  function update() {
+    const query = input.value.trim();
+    input.lang = /\p{Script=Han}/u.test(query) ? "zh-Hans" : "zh-Latn";
+    onChange(query);
+  }
+  input.addEventListener("input", event => {
+    if (!composing && !(event as InputEvent).isComposing) update();
+  });
+  input.addEventListener("compositionstart", () => { composing = true; });
+  input.addEventListener("compositionend", () => { composing = false; update(); });
+  return () => composing;
 }
 
 export function wordCapture(main: HTMLElement, getState: () => Progress, update: Update,
   done: () => void, editing?: string) {
   function search() {
-    main.innerHTML = `<section class="capture"><div class="bank-tools"><label for="query">Search by pinyin</label>
+    main.innerHTML = `<section class="capture"><div class="bank-tools"><label for="query">Search by pinyin or Chinese</label>
       <button class="plain" id="done">Done</button></div>
       <input type="search" id="query" lang="zh-Latn" autocomplete="off" spellcheck="false">
       <ul class="matches"></ul><p role="status"></p></section>`;
     const input = main.querySelector<HTMLInputElement>("#query")!;
     const results = main.querySelector<HTMLElement>(".matches")!;
     const status = main.querySelector<HTMLElement>('[role="status"]')!;
-    function showResults() {
-      const query = input.value.trim();
-      input.lang = /\p{Script=Han}/u.test(query) ? "zh-Hans" : "zh-Latn";
+    const composing = bindSearch(input, query => {
       const ids = searchCatalogue(query);
-      results.replaceChildren();
       const message = query && !ids.length ? "No HSK matches." : "";
       if (status.textContent !== message) status.textContent = message;
-      for (const id of ids) {
-        const row = document.createElement("li");
-        row.innerHTML = matchText(id);
-        const add = document.createElement("button");
-        add.type = "button";
-        add.className = "plain";
-        add.dataset.addWord = id;
-        add.onclick = async () => {
-          if (add.getAttribute("aria-disabled") === "true") return;
-          await update(s => addPersonal(s, id));
-          refreshSearchMembership(results, getState().myWords);
-          status.innerHTML = learningText(label(id) + " added to Personal.");
-          if (input.isConnected) { input.focus(); input.select(); }
-        };
-        row.append(add);
-        results.append(row);
-      }
+      results.innerHTML = ids.map(id => `<li>${matchText(id)}
+        <button type="button" class="plain" data-add-word="${escapeText(id)}"></button></li>`).join("");
       refreshSearchMembership(results, getState().myWords);
-    }
-    input.oninput = event => { if (!(event as InputEvent).isComposing) showResults(); };
-    input.addEventListener("compositionend", showResults);
+    });
+    results.onclick = async event => {
+      const add = (event.target as Element).closest<HTMLButtonElement>("button[data-add-word]");
+      if (!add || composing() || add.getAttribute("aria-disabled") === "true") return;
+      const id = add.dataset.addWord!;
+      if (!Object.hasOwn(bank, id)) return;
+      await update(s => addPersonal(s, id));
+      if (!add.isConnected || composing()) return;
+      status.innerHTML = learningText(label(id) + " added to Personal.");
+      input.focus(); input.select();
+    };
     main.querySelector<HTMLButtonElement>("#done")!.onclick = done;
-    showResults();
     input.focus();
   }
   function editWord(id: string) {
@@ -117,7 +121,7 @@ export function wordCapture(main: HTMLElement, getState: () => Progress, update:
         }
         const typedReading = reading(entry.pinyin);
         const hasTone = /[\u0300\u0301\u0304\u030c]/u.test(typedReading.normalize("NFD")) || /[1-5]/u.test(entry.pinyin);
-        if (hasTone && !ids.some(id => reading(bank[id].pinyin) === typedReading)) {
+        if (hasTone && !ids.some(id => reading(bank[id].pinyin).split("/").includes(typedReading))) {
           const row = document.createElement("li");
           const own = document.createElement("button");
           own.type = "button";

@@ -29,6 +29,7 @@ test("Personal plays the selected reading including whole words and homographs",
   }
   await page.locator('[data-word="custom-legacy-test"]').click();
   await expect(page.locator(".play-word")).toHaveCount(0);
+  await expect(page.locator(".writing-guide summary")).toHaveText(["学", "习"]);
   await page.locator("#back").click();
   await page.locator('[data-word="高铁"]').click();
   await expect(page.getByRole("heading", { name: "高铁", exact: true })).toBeVisible();
@@ -36,12 +37,12 @@ test("Personal plays the selected reading including whole words and homographs",
   expect(await readProgress(page)).toEqual(beforeListening);
 });
 
-test("every HSK detail shows its pinyin and offers only its available recording", async ({ page }) => {
+test("every HSK detail shows the selected sense, all other meanings, shared characters and its own recording", async ({ page }) => {
   await page.goto("./");
   await page.locator("#bank").click();
   await page.getByLabel("Word collection").selectOption("all");
-  const observed = await page.evaluate(() => {
-    const readings: Record<string, { pinyin: string | null; speaker: boolean }> = {};
+  const observed = await page.evaluate(async () => {
+    const readings: Record<string, { pinyin: string; meaning: string; others: string[]; characters: string[]; speaker: boolean }> = {};
     for (let pageNumber = 0; ; pageNumber++) {
       const keys = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-word]"), item => item.dataset.word!);
       for (const key of keys) {
@@ -49,9 +50,14 @@ test("every HSK detail shows its pinyin and offers only its available recording"
         const headword = document.querySelector(".headword")!;
         readings[key] = {
           pinyin: headword.querySelector(".reading-pinyin")!.textContent,
+          meaning: headword.querySelector("p")!.textContent,
+          others: Array.from(document.querySelectorAll(".other-meanings p"), row => row.textContent),
+          characters: Array.from(document.querySelectorAll(".writing-guide summary"), row => row.textContent),
           speaker: !!headword.querySelector(".play-word"),
         };
+        const returned = new Promise(resolve => window.addEventListener("popstate", resolve, { once: true }));
         document.getElementById("back")!.click();
+        await returned;
       }
       const next = document.querySelector<HTMLButtonElement>(`[data-page="${pageNumber + 1}"]`);
       if (!next) return readings;
@@ -61,7 +67,12 @@ test("every HSK detail shows its pinyin and offers only its available recording"
   const pilot = new Set(["67-hái", "678-huán", "181-shéi/shuí"]);
   const expected = Object.fromEntries(Object.entries(bank).map(([key, entry]) => {
     const recording = `${entry.syllabusId}-${entry.pinyin}`;
-    return [key, { pinyin: entry.pinyin, speaker: pilot.has(recording) || Object.hasOwn(sources, recording) }];
+    const spelling = entry.hanzi ?? key;
+    const others = Object.entries(bank)
+      .filter(([id, other]) => id !== key && (other.hanzi ?? id) === spelling)
+      .map(([, other]) => other.pinyin + " " + other.meaning);
+    return [key, { pinyin: entry.pinyin, meaning: entry.meaning, others, characters: [...new Set(spelling)],
+      speaker: pilot.has(recording) || Object.hasOwn(sources, recording) }];
   }));
   expect(observed).toEqual(expected);
 });

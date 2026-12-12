@@ -76,10 +76,10 @@ button:active {
 :root[data-han-font="song"] {
   --han-font: "Study Song", "Songti SC", SimSun, "Noto Serif CJK SC", serif;
 }
-[lang="zh-Hans"], .capture input[lang="zh-Hans"], #han-font {
+[lang="zh-Hans"], .bank-body input[lang="zh-Hans"], #han-font {
   font-family: var(--han-font);
 }
-[lang="zh-Latn"], .capture input[lang="zh-Latn"] {
+[lang="zh-Latn"], .bank-body input[lang="zh-Latn"] {
   font-family: Andika, sans-serif;
   font-size-adjust: from-font;
   font-style: normal;

@@ -1,5 +1,5 @@
 import { bank, examples, label } from "./vocabulary.ts";
-import { start, type CustomWord, type Progress } from "./review.ts";
+import { newPromptId, start, type CustomWord, type Progress } from "./review.ts";
 
 export function reading(text: string) {
   const syllables = text.toLowerCase().normalize("NFC").replaceAll("u:", "ü").replaceAll("v", "ü");
@@ -16,17 +16,28 @@ export function reading(text: string) {
 function searchKey(text: string) {
   return reading(text).normalize("NFD").replace(/[\u0300\u0301\u0304\u030c]/gu, "").normalize("NFC");
 }
-const catalogue = Object.keys(bank).map(id => ({ id, search: searchKey(bank[id].pinyin) }));
+const ids = Object.keys(bank);
+const readings = new Map(ids.map(id => {
+  const key = searchKey(bank[id].pinyin);
+  return [id, key.includes("/") ? [key, ...key.split("/")] : [key]] as const;
+}));
 
-export function searchCatalogue(query: string) {
+export function searchCatalogue(query: string, words: readonly string[] = ids, custom: Progress["custom"] = {}) {
   const key = searchKey(query);
   if (!key) return [];
-  return catalogue.filter(row => row.search.startsWith(key) || label(row.id) === query.trim())
-    .sort((a, b) => Number(b.search === key) - Number(a.search === key)).map(row => row.id);
+  const exact: string[] = [];
+  const prefix: string[] = [];
+  for (const id of words) {
+    const spelling = custom[id]?.hanzi.replaceAll("·", "") ?? label(id);
+    const keys = readings.get(id) ?? [searchKey(custom[id].pinyin)];
+    if (spelling === key || keys.includes(key)) exact.push(id);
+    else if (spelling.startsWith(key) || keys.some(k => k.startsWith(key))) prefix.push(id);
+  }
+  return exact.concat(prefix);
 }
 export function catalogueMatches(entry: CustomWord) {
-  return searchCatalogue(entry.pinyin).filter(id =>
-    label(id) === entry.hanzi && searchKey(bank[id].pinyin) === searchKey(entry.pinyin));
+  const key = searchKey(entry.pinyin);
+  return ids.filter(id => label(id) === entry.hanzi && readings.get(id)!.includes(key));
 }
 
 export function validCustom(value: unknown): value is CustomWord {
@@ -53,6 +64,7 @@ export function linkCustom(s: Progress, from: string, to: string) {
     const schedule = custom.last > existing.last || (custom.last === existing.last && custom.due < existing.due)
       ? custom : existing;
     s.history[to] = { ...schedule, visits: custom.visits + existing.visits };
+    if (existing.lastExample) s.history[to].lastExample = existing.lastExample;
   } else if (custom) s.history[to] = custom;
   delete s.history[from];
   delete s.custom[from];
@@ -72,6 +84,9 @@ export function saveCustom(s: Progress, entry: CustomWord, editing: string) {
   const existing = Object.keys(s.custom).some(id => id !== editing &&
     s.custom[id].hanzi === entry.hanzi && reading(s.custom[id].pinyin) === reading(entry.pinyin));
   if (existing) return false;
+  const old = s.custom[editing];
+  if (s.prompt?.kind === "word" && s.prompt.word === editing &&
+      (old.hanzi !== entry.hanzi || old.pinyin !== entry.pinyin)) s.prompt.id = newPromptId();
   s.custom[editing] = entry;
   return true;
 }

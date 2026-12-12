@@ -1,10 +1,10 @@
-import { sentenceText } from "./vocabulary.ts";
+import { bank, sentenceText, withinLevel } from "./vocabulary.ts";
 
 export type CustomWord = { hanzi: string; pinyin: string };
 export type Prompt = { id: string; word: string; looked: boolean; personal?: true } & (
   { kind?: "sentence"; example: number; sentence: string } | { kind: "word" }
 );
-type History = { due: string; last: string; step: number; visits: number };
+type History = { due: string; last: string; step: number; visits: number; lastExample?: string };
 export type Progress = {
   day: string;
   reviewLevels: number[];
@@ -15,6 +15,7 @@ export type Progress = {
   history: Record<string, History>;
   lastSentence?: string;
   prompt: Prompt | null;
+  practice?: { level: number; prompt: Prompt | null };
 };
 export const milestones = [10, 15, 30];
 export const reviewLevels = [1, 2, 3];
@@ -59,8 +60,27 @@ export function choose(s: Progress, words: string[]) {
   return firstByPriority(s, words.filter(word => !s.credited.includes(word)));
 }
 
+export function activePrompt(s: Progress) {
+  return s.practice ? s.practice.prompt : s.prompt;
+}
+
+export function practiseLevel(s: Progress, level: number) {
+  if (s.practice?.level === level) return;
+  // Keep the normal prompt intact while practising a different collection.
+  const current = s.prompt;
+  const resume = current && current.kind !== "word" && bank[current.word].level === level &&
+    !s.credited.includes(current.word) && withinLevel(current.word, current.sentence);
+  s.practice = { level, prompt: resume ? current : null };
+}
+
+export function endPractice(s: Progress, keepWord?: string) {
+  const prompt = s.practice?.prompt;
+  if (prompt && prompt.word === keepWord) s.prompt = prompt;
+  delete s.practice;
+}
+
 export function personalSession(s: Progress) {
-  return s.myWords.length > 0 && !s.extraHSK;
+  return !s.practice && s.myWords.length > 0 && !s.extraHSK;
 }
 
 export function eligiblePersonalWords(s: Progress) {
@@ -82,27 +102,38 @@ export function newPromptId() {
   return crypto.getRandomValues(new Uint32Array(4)).join("-");
 }
 
+function nextExample(s: Progress, word: string, lines: string[]) {
+  const history = s.history[word];
+  const visits = history?.visits ?? 0;
+  const last = history?.lastExample ? lines.indexOf(history.lastExample) : -1;
+  const next = last < 0 ? visits : last + 1;
+  const current = activePrompt(s);
+  const previous = current && current.kind !== "word" ? sentenceText(current.sentence) : s.lastSentence;
+
+  // When only two examples fit, avoid repeating the sentence still on screen.
+  let fallback = 0;
+  for (let offset = 0; offset < lines.length; offset++) {
+    const index = (next + offset) % lines.length;
+    if ((s.practice || visits < 2) && !withinLevel(word, lines[index])) continue;
+    if (sentenceText(lines[index]) === previous) continue;
+    if (index !== last) return index;
+    fallback = index;
+  }
+  return fallback;
+}
+
 export function start(s: Progress, word: string, examples: string[] | null, personal = false) {
-  if (s.prompt?.word === word) {
-    if (personal) s.prompt.personal = true;
+  const session = personal ? s : s.practice ?? s;
+  if (session.prompt?.word === word) {
+    if (personal) session.prompt.personal = true;
     return;
   }
   if (examples === null) {
-    s.prompt = { id: newPromptId(), kind: "word", word, looked: false, personal: true };
+    session.prompt = { id: newPromptId(), kind: "word", word, looked: false, personal: true };
     return;
   }
-  let example = (s.history[word]?.visits ?? 0) % examples.length;
-  const previous = s.prompt && s.prompt.kind !== "word" ? sentenceText(s.prompt.sentence) : s.lastSentence;
-  if (previous && sentenceText(examples[example]) === previous) {
-    for (let offset = 1; offset < examples.length; offset++) {
-      const candidate = (example + offset) % examples.length;
-      if (sentenceText(examples[candidate]) !== previous) {
-        example = candidate;
-        break;
-      }
-    }
-  }
-  s.prompt = {
+  const example = nextExample(s, word, examples);
+  session.prompt = {
     id: newPromptId(),
     word,
     example,
@@ -114,9 +145,10 @@ export function start(s: Progress, word: string, examples: string[] | null, pers
 export function advance(s: Progress, reviewedAt = new Date(), activeDay = localDay(reviewedAt), priorCredits = s.day === localDay(reviewedAt) ? s.credited : []) {
   const reviewDay = localDay(reviewedAt);
   rollover(s, activeDay);
-  if (!s.prompt) return null;
-  const { word, looked } = s.prompt;
-  s.lastSentence = s.prompt.kind === "word" ? undefined : sentenceText(s.prompt.sentence);
+  const prompt = activePrompt(s);
+  if (!prompt) return null;
+  const { word, looked } = prompt;
+  s.lastSentence = prompt.kind === "word" ? undefined : sentenceText(prompt.sentence);
   const prev = s.history[word];
   const step = looked ? 0 : Math.min((prev?.step ?? 0) + 1, intervals.length);
   const date = new Date(reviewedAt);
@@ -127,8 +159,10 @@ export function advance(s: Progress, reviewedAt = new Date(), activeDay = localD
     step: early ? prev.step : step,
     last: reviewDay,
     visits: (prev?.visits ?? 0) + 1,
+    ...(prompt.kind !== "word" && { lastExample: prompt.sentence }),
   };
-  s.prompt = null;
+  if (s.practice) s.practice.prompt = null;
+  if (s.prompt?.word === word) s.prompt = null;
   // The daily stack may already belong to the day after this visit.
   const credits = reviewDay === activeDay ? s.credited : [...priorCredits];
   if (credits.includes(word)) return null;

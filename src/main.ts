@@ -1,12 +1,18 @@
 import { createBankScreen } from "./bankScreen.ts";
-import { renderWordDetail } from "./wordDetailScreen.ts";
+import { addPersonal } from "./personalWords.ts";
+import { renderWordDetail, updateSaveButton } from "./wordDetailScreen.ts";
 import { renderMilestone, renderMilestonePreview } from "./milestoneScreen.ts";
+import { progressStack } from "./progressStack.ts";
 import { renderReview, type ReviewView } from "./reviewScreen.ts";
 import { bank, examples, label, reviewPool } from "./vocabulary.ts";
-import { progressKey, progressStore } from "./storage.ts";
+import { progressKey } from "./storage.ts";
+import { progressStore } from "./progressStore.ts";
 import { initSettings } from "./settings.ts";
 import {
+  activePrompt,
   advance,
+  practiseLevel,
+  endPractice,
   choose,
   nextPersonal,
   eligiblePersonalWords,
@@ -30,7 +36,6 @@ let reviewView: ReviewView | undefined;
 window.addEventListener("resize", () => reviewView?.align());
 document.fonts.addEventListener("loadingdone", () => reviewView?.align());
 const updateProgress = progressStore(
-  bank, examples,
   () => {
     el("notice").hidden = false;
     el("notice").textContent = "Personal words and study progress are saved for this visit only.";
@@ -45,37 +50,53 @@ let detail = "",
   listScroll = 0;
 let milestone: ReturnType<typeof advance> = null;
 let returnControl = "";
+let lookupId = 0;
 
 const bankScreen = createBankScreen(main, {
   getState: () => state,
-  update: edit => syncProgress(edit, false),
+  update: syncProgress,
   showList() { screen = "bank"; bankScreen.render(false, undefined, 0); },
   toggleCapture() { if (screen === "capture") go("bank", false); else capture(); },
   done() { go("bank", false); el("add-word").focus(); },
-  review: reviewMyWords,
+  review: () => reviewCollection(),
+  practiseLevel: level => reviewCollection(level),
   openWord: (word, control) => openDetail(word, "bank", control),
 });
 
-async function syncProgress(edit?: (s: Progress) => void, refresh = true) {
+async function syncProgress(edit?: (s: Progress) => void, afterReviewEdit?: () => void) {
   const updated = await updateProgress(s => {
     rollover(s, localDay());
     edit?.(s);
-    if (!s.prompt) {
+    if (!activePrompt(s)) {
       const personal = personalSession(s);
-      const word = personal ? nextPersonal(s) : choose(s, reviewPool(s.reviewLevels));
+      const levels = s.practice ? [s.practice.level] : s.reviewLevels;
+      const word = personal ? nextPersonal(s) : choose(s, reviewPool(levels));
       if (word) start(s, word, s.custom[word] ? null : examples(word), personal);
     }
   });
   const previous = state;
   state = updated;
-  if (screen === "detail" && origin === "review" && previous.prompt?.id !== state.prompt?.id)
-    returnControl = "";
-  if (!refresh) return;
+  const prompt = activePrompt(state);
+  const changed = activePrompt(previous)?.id !== prompt?.id || previous.practice?.level !== state.practice?.level;
+  if (origin === "review" && changed) returnControl = "";
+  if (screen === "review") {
+    if (afterReviewEdit) return afterReviewEdit();
+    if (!main.querySelector(".page") || changed ||
+        (!prompt && personalSession(previous) !== personalSession(state))) {
+      resumeReview(false);
+    } else if (prompt && (previous.credited.length !== state.credited.length ||
+        state.credited.some((id, i) => previous.credited[i] !== id || previous.custom[id]?.hanzi !== state.custom[id]?.hanzi))) {
+      main.querySelector(".progress-sidebar")!.innerHTML = progressStack(state.credited.map(displayWord));
+      positionStack(previous.credited.length);
+      reviewView?.align();
+    }
+    return;
+  }
   const bankChanged = JSON.stringify(previous.myWords) !== JSON.stringify(state.myWords) ||
     JSON.stringify(previous.custom) !== JSON.stringify(state.custom);
   if (screen === "capture" && bankChanged) bankScreen.refreshMembership();
-  if (screen === "bank" && bankScreen.personal && (bankChanged || previous.day !== state.day ||
-      previous.credited.length !== state.credited.length)) render();
+  if (screen === "bank" && bankScreen.personal && bankChanged) render();
+  if (screen === "detail" && bankChanged) updateSaveButton(el("page-tools"), state.myWords.includes(detail));
   if (screen === "detail" && bankChanged && origin === "bank" && bankScreen.personal) {
     if (!state.myWords.includes(detail)) go("bank");
     else if (previous.custom[detail]?.hanzi !== state.custom[detail]?.hanzi ||
@@ -85,16 +106,18 @@ async function syncProgress(edit?: (s: Progress) => void, refresh = true) {
     if (!state.history[milestone.words[milestone.words.length - 1]]) resumeReview();
     else if (previous.day !== state.day) render();
   }
-  else if (screen === "review" && (!main.querySelector(".page") ||
-      previous.prompt?.id !== state.prompt?.id || previous.credited.length !== state.credited.length || bankChanged || previous.extraHSK !== state.extraHSK))
-    resumeReview(false);
 }
 function go(view: Screen, focus = true) {
+  if (screen === "detail" && history.state?.lookup) {
+    // Practise, Home, Edit and removal exit the lookup without returning to its source.
+    returnControl = "";
+    history.back();
+  }
   screen = view;
   render(focus);
 }
 function resumeReview(focus = true) {
-  if (state.prompt || personalSession(state)) go("review", focus);
+  if (state.practice || state.prompt || personalSession(state)) go("review", focus);
   else {
     bankScreen.selectHSK();
     go("bank", focus);
@@ -105,18 +128,22 @@ el("home").onclick = event => {
   event.preventDefault();
   go("review");
 };
-el("review").onclick = () => {
-  if ((screen === "bank" || screen === "capture") && bankScreen.personal && personalSession(state)) {
-    void reviewMyWords();
-  } else go("review");
-};
-async function reviewMyWords() {
+el("review").onclick = () => go("review");
+async function reviewCollection(level?: number) {
+  const source = el("collection-entries").firstElementChild!;
+  let stillHere = false;
   await syncProgress(s => {
+    // A concurrent save can rebuild the list as this update finishes.
+    stillHere = source.isConnected;
+    if (level !== undefined) return practiseLevel(s, level);
+    const eligible = eligiblePersonalWords(s);
+    const word = s.practice?.prompt?.word;
+    endPractice(s, word && eligible.includes(word) ? word : undefined);
     s.extraHSK = false;
-    if (s.prompt && eligiblePersonalWords(s).includes(s.prompt.word)) s.prompt.personal = true;
+    if (s.prompt && eligible.includes(s.prompt.word)) s.prompt.personal = true;
     else s.prompt = null;
-  }, false);
-  go("review");
+  });
+  if (stillHere && !studyScene.hidden) go("review");
 }
 el("bank").onclick = () => { bankScreen.selectPersonal(); go("bank"); };
 function displayWord(word: string) { return state.custom[word]?.hanzi ?? label(word); }
@@ -129,9 +156,38 @@ function openDetail(w: string, from: "bank" | "review", control: string) {
   returnControl = control;
   if (from === "bank") listScroll = window.scrollY;
   detail = w;
+  history.scrollRestoration = "manual";
+  history.pushState({ lookup: ++lookupId }, "");
   screen = "detail";
   render(true);
 }
+
+function closeDetail() {
+  if (origin === "bank" && bankScreen.personal) bankScreen.locatePersonal(detail);
+  screen = origin;
+  render();
+  if (origin === "bank") window.scrollTo(0, listScroll);
+  (document.getElementById(returnControl) ?? main.querySelector<HTMLElement>('[tabindex="-1"], #collection'))?.focus();
+}
+
+// Keep vocabulary and prompts out of history. Forward can reopen only a still-live source.
+function restoreLookup() {
+  if (isPreview || location.hash === "#settings" || studyScene.hidden) return;
+  const lookup = history.state?.lookup;
+  if (screen === "detail") {
+    if (lookup !== lookupId) closeDetail();
+    return;
+  }
+  if (!lookup) return;
+  if (lookup !== lookupId || screen !== origin || !document.getElementById(returnControl)) {
+    history.replaceState(null, "");
+    return;
+  }
+  screen = "detail";
+  render(true);
+}
+window.addEventListener("popstate", restoreLookup);
+
 function render(focus = false) {
   stopPronunciation();
   const previousCount = main.querySelector<HTMLElement>(".progress-stack")?.dataset.count;
@@ -149,37 +205,56 @@ function render(focus = false) {
     .querySelector("nav")!
     .toggleAttribute("hidden", screen === "detail" || screen === "milestone");
   if (screen === "review") {
+    const prompt = activePrompt(state);
+    if (state.practice) {
+      const level = state.practice.level;
+      el("page-tools").innerHTML = '<div class="practice-bar"><span>HSK ' + level + ' practice</span>' +
+        '<button class="plain" id="end-practice">End practice</button></div>';
+      const end = el("end-practice");
+      end.addEventListener("click", () => {
+        void syncProgress(s => {
+          if (s.practice?.level === level) endPractice(s);
+        }, () => resumeReview(document.activeElement === end));
+      }, { once: true });
+    }
     reviewView = renderReview(main, {
-      prompt: state.prompt,
-      custom: state.prompt ? state.custom[state.prompt.word] : undefined,
+      prompt,
+      level: state.practice?.level,
+      custom: prompt ? state.custom[prompt.word] : undefined,
       creditedWords: state.credited.map(displayWord),
       personal: personalSession(state),
       onLookup(prompt) {
-        if (!state.prompt?.looked)
-          void syncProgress(s => { if (s.prompt?.id === prompt.id) s.prompt.looked = true; });
+        if (prompt.looked) return;
+        void syncProgress(s => {
+          const current = activePrompt(s);
+          if (current?.id !== prompt.id) return;
+          current.looked = true;
+          if (s.prompt?.id === prompt.id) s.prompt.looked = true;
+        });
       },
       onOpenWord(word, index) { openDetail(word, "review", "token-" + index); },
       onNext: completePrompt,
-      async onExtra() {
-        await syncProgress(s => { if (!nextPersonal(s)) s.extraHSK = true; }, false);
-        resumeReview();
-      },
+      onExtra: () => syncProgress(s => { if (!nextPersonal(s)) s.extraHSK = true; }, resumeReview),
     });
   }
   if (screen === "bank" || screen === "capture") bankScreen.render(screen === "capture", editing);
   if (screen === "detail") showDetail();
   if (screen === "milestone" && milestone)
     renderMilestone(main, milestone.words.map(displayWord), milestone.day, state.day, () => resumeReview());
+  positionStack(previousCount);
+  if (focus && !studyScene.hidden) {
+    window.scrollTo(0, 0);
+    if (screen !== "capture") main.querySelector<HTMLElement>('[tabindex="-1"], #collection')?.focus();
+  }
+}
+
+function positionStack(previousCount: string | number | undefined) {
   const stack = main.querySelector<HTMLElement>(".progress-stack");
   if (stack) {
     // Wrapped rows grow upward, so the newest row is at the negative scroll limit.
     stack.scrollTop = -stack.scrollHeight;
     if (previousCount !== undefined && Number(stack.dataset.count) > Number(previousCount))
       stack.classList.add("growing");
-  }
-  if (focus && !studyScene.hidden) {
-    window.scrollTo(0, 0);
-    if (screen !== "capture") main.querySelector<HTMLElement>('[tabindex="-1"], #collection')?.focus();
   }
 }
 
@@ -188,14 +263,13 @@ async function completePrompt(p: Prompt) {
   const creditsAtPress = state.day === localDay(pressedAt) ? state.credited : [];
   let reached: ReturnType<typeof advance> = null;
   await syncProgress(s => {
-    if (s.prompt?.id === p.id) reached = advance(s, pressedAt, s.day, creditsAtPress);
-  }, false);
-  if (screen === "review") {
+    if (activePrompt(s)?.id === p.id) reached = advance(s, pressedAt, s.day, creditsAtPress);
+  }, () => {
     milestone = reached;
     if (reached) go("milestone");
     else resumeReview();
     main.querySelector(".reader")?.classList.add("arriving");
-  }
+  });
 }
 
 function showDetail() {
@@ -205,22 +279,21 @@ function showDetail() {
   renderWordDetail(main, el("page-tools"), {
     word, custom, personal, origin,
     onEdit: () => capture(word),
-    async onRemove() {
-      await syncProgress(s => removePersonal(s, word), false);
-      go("bank");
-    },
+    onRemove: () => syncProgress(s => removePersonal(s, word)),
+    saved: state.myWords.includes(word),
+    onSave: () => syncProgress(s => addPersonal(s, word)),
     onBack() {
-      screen = origin === "review" && !state.prompt ? "bank" : origin;
-      render();
-      if (origin === "bank") window.scrollTo(0, listScroll);
-      (document.getElementById(returnControl) ?? main.querySelector<HTMLElement>(".sentence"))?.focus();
+      if (history.state?.lookup === lookupId) history.back();
+      else closeDetail();
     },
     async onPractise() {
+      const source = el("practise");
       await syncProgress(s => {
         if (custom && !s.myWords.includes(word)) return;
+        if (s.practice && (personal || bank[word]?.level !== s.practice.level)) endPractice(s, word);
         start(s, word, custom ? null : examples(word), personal);
       });
-      if (screen === "detail" && detail === word) go("review");
+      if (source.isConnected && !studyScene.hidden) go("review");
     },
   });
 }
@@ -245,7 +318,11 @@ window.addEventListener("storage", (e) => {
 function stopPronunciation() {
   main.querySelector<HTMLAudioElement>(".word-pronunciation audio")?.pause();
 }
-initSettings(() => reviewView?.align(), stopPronunciation);
+initSettings(() => {
+  // A history jump can skip over the lookup while Settings hides the study scene.
+  restoreLookup();
+  reviewView?.align();
+}, stopPronunciation);
 if (isPreview) {
   renderMilestonePreview(main, el("page-tools"), preview, state.day);
 } else {

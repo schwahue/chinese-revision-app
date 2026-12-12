@@ -102,17 +102,33 @@ test("Personal and HSK rows share layout, keyboard highlights and motion on narr
   await picker.selectOption("1");
   const firstRow = page.locator("[data-word]").first();
   const columns = () => firstRow.evaluate(row => getComputedStyle(row).gridTemplateColumns);
+  async function checkMotion(x: number, y: number) {
+    const frames = await rows.evaluateAll(items => items.slice(0, 2).map(item => {
+      const effect = item.getAnimations()[0].effect as KeyframeEffect;
+      const first = effect.getKeyframes()[0];
+      const matrix = new DOMMatrix(String(first.transform));
+      const { duration, delay, fill } = effect.getTiming();
+      return { x: matrix.m41, y: matrix.m42, duration, delay, fill };
+    }));
+    expect(frames).toEqual([0, 16].map(delay => ({ x, y, duration: 180, delay, fill: "backwards" })));
+  }
   const hskColumns = await columns();
+  await checkMotion(0, 6);
   expect(await rowAnimation()).toEqual(Array(8).fill(true));
   await picker.selectOption("my");
   expect(await rowAnimation()).toEqual(Array(8).fill(true));
   expect(await columns()).toBe(hskColumns);
   await page.getByRole("button", { name: "Page 2", exact: true }).click();
   expect(await rowAnimation()).toEqual(Array(8).fill(true));
+  await checkMotion(8, 0);
   await expect(firstRow).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  // Keep the pointer clear of the taller last row while checking keyboard focus.
+  await page.mouse.move(0, 0);
   await firstRow.press("Tab");
   await expect(rows.nth(1).locator(".word-highlight")).toHaveCount(1);
+  await page.getByRole("button", { name: "Page 1", exact: true }).press("Enter");
+  await checkMotion(-8, 0);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await picker.selectOption("1");
   expect(await rowAnimation()).toEqual(Array(8).fill(false));

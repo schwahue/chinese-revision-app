@@ -1,24 +1,40 @@
-# 复习 · Chinese Revision
+<h1 align="center">
+  <img src="docs/assets/panda.png" width="76" height="76" alt=""><br>
+  复习 Chinese&nbsp;Revision
+</h1>
 
-Practise Mandarin by reading short sentences. Open a word to check its meaning, follow the stroke order and save it for spaced review.
+<p align="center">
+  <a href="https://github.com/schwahue/chinese-revision-app/actions/workflows/ci.yml"><img src="https://github.com/schwahue/chinese-revision-app/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI on main"></a>
+  <a href="docs/product/specification.md#level-practice"><img src="https://img.shields.io/badge/HSK-1%E2%80%933-2d5943" alt="HSK levels 1 to 3"></a>
+  <a href="#licence-and-credits"><img src="https://img.shields.io/badge/code-zlib-2d5943" alt="Application code licensed under zlib"></a>
+</p>
 
-**[Try the live demo](https://schwahue.github.io/chinese-revision-app/)** · [Run locally](#run-locally) · [Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md)
+<p align="center">Practise Mandarin with short sentences and spaced review.</p>
 
-![Reviewing 借 in 我想借一本书, its pronunciation and ten strokes in dark mode, and the HSK 1 Word Bank](docs/assets/preview.png)
+<p align="center">
+  <a href="https://schwahue.github.io/chinese-revision-app/"><strong>Try the app</strong></a> ·
+  <a href="#run-locally">Setup</a> ·
+  <a href="docs/README.md">Docs</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
-*The screenshots show the current source. The demo follows the latest [Pages deployment](CONTRIBUTING.md#github-pages).*
+![Looking up 借 in a sentence, following its stroke order in dark mode, and browsing the HSK 1 Word Bank](docs/assets/preview.png)
+
+*Screenshots show the current source. The [live demo](https://schwahue.github.io/chinese-revision-app/) updates when a maintainer [publishes to GitHub Pages](CONTRIBUTING.md#github-pages).*
 
 ## How it works
 
-In **我想借一本书。** (“I want to borrow a book”), open **借** to see *jiè*, hear the recording and follow the stroke order. Choose **Save to Personal** to keep it in your list.
+**我想借一本书。** &nbsp; *I want to borrow a book.*
 
-- **Daily Review** brings back words when they are due. If you look up the highlighted word and press **Next**, it’s due tomorrow. The bamboo counter tracks distinct words reviewed today.
+Open **借** (*jiè*) to hear the pronunciation, see how it’s used in **借书** (“borrow a book”) and follow the ten strokes. Choose **Save to Personal** to keep it in your list.
+
+- **Daily Review** brings back words when they’re due. If you look up the highlighted word and press **Next**, it’s due tomorrow. The bamboo counter tracks distinct words completed today.
 - **Word Bank** lets you search by Chinese or pinyin. The two entries for 还 (*hái* and *huán*) have separate definitions, recordings and review histories.
-- **Level practice** uses sentences from one HSK level. For example, choose **HSK 1** in Word Bank and select **Practise HSK 1**. **End practice** returns to your usual review.
+- **Level practice** uses sentences with words at or below your chosen level. In Word Bank, choose **HSK 1** and select **Practise HSK 1**. **End practice** returns you to your usual review.
 
 The [catalogue](src/words.json) covers **1,000 HSK 3.0 entries** across levels 1–3, with [human recordings](docs/architecture/pronunciation.md) for 930 entries and [writing guides](data/characters.json) for 655 characters.
 
-**Your progress stays in this browser.** No account is required. Clearing site data resets your progress. The app displays a notice if it can only save for the current visit.
+**Progress stays in this browser.** No account is required. Clearing site data resets your progress. The app displays a notice if it can only save for the current visit.
 
 ## Run locally
 

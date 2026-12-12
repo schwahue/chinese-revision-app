@@ -19,9 +19,9 @@ Development, preview and GitHub Pages use separate browser origins. Use a fresh 
 ## Make a change
 
 - Start with the [source guide](src/README.md) and [documentation index](docs/README.md). Keep changes focused on one behaviour.
-- Keep existing vocabulary keys, syllabus IDs and sentence tokens stable. Check [data conventions](docs/credits.md#vocabulary) before changing a reading. For audio, follow the [recording guide](docs/architecture/pronunciation.md#adding-a-recording).
+- Keep existing vocabulary keys, syllabus IDs and sentence tokens stable. Trace a [worked example](docs/architecture/catalogue.md) and check the [syllabus and credits](docs/credits.md#vocabulary) before changing a reading. For audio, follow the [recording guide](docs/architecture/pronunciation.md#adding-a-recording).
 - Cover a bug with a regression test. Put scheduling and catalogue checks in [unit tests](tests/unit/) and user interactions in [browser tests](tests/browser/).
-- Update the relevant [product rule](docs/product/specification.md) and its acceptance scenario when behaviour changes. Keep the design guide and wiki links in sync with the affected flow.
+- Update the relevant [product rule](docs/product/specification.md) and its acceptance scenario when behaviour changes. Keep the design guide and wiki links in sync with the affected flow. For a [diagram](docs/README.md#start-with-a-diagram), edit the Mermaid block beside the rule. Preview the changed diagram in light and dark themes, then check the labels and arrows against the same scenario.
 
 ## Verify locally
 

@@ -2,6 +2,17 @@
 
 [Open the app](https://schwahue.github.io/chinese-revision-app/) · [Run locally](../README.md#run-locally) · [Contribute](../CONTRIBUTING.md)
 
+## Start with a diagram
+
+| Question | Diagram |
+| --- | --- |
+| Which data do the app and quiz share? | [Runtime boundaries](architecture/overview.md#runtime-boundaries) |
+| Why can two 还 entries share a guide but have different due dates? | [Word identity](architecture/overview.md#from-a-sentence-to-a-word) |
+| Which word comes next? | [Prompt selection](product/specification.md#daily-review-pool) |
+| Where does Back return after a lookup? | [Screen navigation](product/design.md#looking-up-a-word) |
+| What if two tabs complete the same prompt? | [Save sequence](architecture/overview.md#saving-a-review) |
+| Which questions come back on a retry? | [Quiz states](product/revision-pilot.md#pass-and-retry) |
+
 ## Current app
 
 | I want to… | Read |
@@ -16,12 +27,13 @@
 | I want to… | Read |
 | --- | --- |
 | Find the module responsible for a feature | [Source guide](../src/README.md) |
-| Trace a word, prompt or saved change across screens | [Architecture and data flow](architecture/overview.md) |
+| Correct a sense, example or sentence without losing progress | [Editing study content](architecture/catalogue.md) |
+| Investigate a stale screen or missing progress | [Late saves](architecture/overview.md#what-a-late-save-may-change) · [Recovery rules](../.ai/wiki/platform/browser-persistence.md#updates-and-recovery) |
 | Correct a pronunciation or add a recording | [Recording guide](architecture/pronunciation.md) |
 | Check where content and assets came from | [Credits and licences](credits.md) |
 | Run the test suite or publish to GitHub Pages | [Contributor guide](../CONTRIBUTING.md#verify-locally) |
 
-The [project wiki](../.ai/wiki/index.md) connects study concepts to the implementation. When changing behaviour, update the relevant product rule and test it against the app.
+The [product specification](product/specification.md) defines expected behaviour. The [architecture guide](architecture/overview.md) traces the implementation. The [project wiki](../.ai/wiki/index.md) connects study concepts to code and exceptions. When changing behaviour, update the affected rule, diagram and acceptance scenario together.
 
 ## Proposals and history
 

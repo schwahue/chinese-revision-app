@@ -17,6 +17,16 @@ The [source index](../../public/pronunciation-sources.json) maps each MP3 to its
 
 ## Adding a recording
 
-Check both the headword and its reading against the source. For a word with multiple syllables, use a recording of someone saying the whole word. Save the MP3 in `public/pronunciation/` as `<syllabusId>-<pinyin>.mp3`, add the same key and the original source to the index, and credit the speaker and licence. If the displayed reading changes, the old key stops matching.
+Check the [catalogue entry](catalogue.md) and reading against the source. For a multi-syllable word use a recording of the whole word. Keep the exact pinyin, including spaces and tone marks.
 
-Run the pronunciation unit test to check the index against the files and catalogue. The pronunciation browser tests exercise the Word Bank speaker and decode every indexed MP3. Listening is still needed to judge pacing, clarity and accent.
+For example, 打电话 uses `24-dǎ diànhuà` in the [source index](../../public/pronunciation-sources.json) and `public/pronunciation/24-dǎ diànhuà.mp3` on disk. The index value identifies the original recording. Credit the speaker, source, licence and edits in the [source record](../../public/vocabulary-sources.txt). The [unit test](../../tests/unit/pronunciation.test.ts) checks file and index parity, catalogue matches and supported source formats.
+
+[Vite](../../vite.config.ts) supplies the available MP3 keys at build time. The [entry view](../../src/word-bank/wordDetailScreen.ts) checks the three trial WAVs first. Adding an MP3 with the same key will leave that WAV in use. Unlinked custom words have no speaker even if the spelling and reading match.
+
+```sh
+node --test tests/unit/pronunciation.test.ts
+npm run build
+npm run test:browser -- tests/browser/pronunciation.spec.ts
+```
+
+The [browser scenarios](../../tests/browser/pronunciation.spec.ts) check every entry and decode the indexed MP3s. Listen to the changed clip from the word page to check the reading, pacing, clarity and accent.

@@ -2,13 +2,34 @@
 
 The learner’s primary task is to read a Chinese sentence, look up a word if needed and decide when to advance. Give Chinese the strongest visual weight. Put pronunciation, meaning and optional study tools close to the text they explain. Use this guide for design decisions and the [product specification](specification.md) for behaviour and acceptance scenarios.
 
+## Looking up a word
+
+The [three study screens](../assets/preview.png) share one word page. This map shows how the starting screen determines where **Back** returns focus.
+
+```mermaid
+flowchart TD
+    review["Review"] -->|Word or definition| entry["Word entry"]
+    bank["Word Bank"] -->|Row| entry
+    entry -->|Back to Review| token["Source token"]
+    entry -->|Back to Word Bank| row["Source row"]
+    entry -->|Practise| prompt["Review selected entry"]
+```
+
+**Back** restores a place. **Practise** chooses a target. **Save to Personal** keeps the current entry, reading and expanded guide visible. Hover and keyboard focus preview a definition. Only activating the target or its definition records help on a sentence prompt.
+
+- **From Review**, focus the original token even when the learner opened its definition. If another tab has replaced the prompt, show the current prompt and discard the old focus target.
+- **From Word Bank**, restore the collection, query, page and scroll position. If a Personal entry moved to a different page, locate it by ID. On a numbered collection, Tab moves from the picker to **Practise HSK 1** (or the selected level), then to search.
+- **Through Settings**, return to the underlying study view. Going back two steps from Settings can skip the word page. Forward may reopen a still-valid lookup. Neither direction records another lookup or visit.
+
+[Navigation implementation](../../src/main.ts) · [Keyboard and history scenarios](../../tests/browser/study-navigation.spec.ts) · [Touch scenarios](../../tests/browser/mobile-lookup.spec.ts)
+
 ## Screen hierarchy
 
 | Screen | What the learner sees first | What supports the task |
 | --- | --- | --- |
 | Review | One sentence, with the review word highlighted in soft jade and heavier type | A small jade pointer on the centred dictionary row tracks the selected word. Bamboo in the left sidebar shows progress. **Next** sits below the reading area. |
-| Word Bank | A collection picker above the Personal list or the selected HSK words. Keyboard entry focuses the filter. | Align Chinese at the leading edge and muted pinyin at the trailing edge. When spelling and reading coincide, show a short English sense alongside the pinyin. A chevron opens the entry. On page changes, the incoming list fades in with a small directional slide. The filter and pager stay in place. |
-| Word entry | The headword, its pinyin and meaning | Give the headword, pinyin and meaning the full row when there are no side examples. Otherwise, align the examples beside the headword. Show other meanings of the exact headword below the selected entry, each with its pinyin. Follow with a memory cue or contextual example, one disclosure per distinct character and **Practise**. Back returns to the originating word or definition while its prompt is current. |
+| Word Bank | A collection picker above the Personal list or the selected HSK words. Keyboard entry focuses the collection picker. | Align Chinese at the leading edge and muted pinyin at the trailing edge. When spelling and reading coincide, show a short English sense alongside the pinyin. A chevron opens the entry. On page changes, the incoming list fades in with a small directional slide. The filter and pager stay in place. |
+| Word entry | The headword, its pinyin and meaning | Give the headword, pinyin and meaning the full row when there are no side examples. Otherwise, align the examples beside the headword. Show other meanings of the exact headword below the selected entry, each with its pinyin. Follow with a memory cue or contextual example, one disclosure per distinct character and **Practise**. Legacy custom words show their own reading, an edit action and guides for known characters. |
 | Milestone | The count and Chinese cheer on a common centre line | Pinyin and English follow. Each tier earns a larger celebration. A celebration shown after midnight labels the earned stack with its date. **Continue** resumes the current day. Replay belongs in the debug preview. |
 | Settings | A Chinese font selector and a preview with the same sentence in Hanzi and pinyin | The theme button sits beside the gear. The gear, **Back to study** and browser Back return to the previous study view when Settings was opened from it. |
 
@@ -18,7 +39,7 @@ Word Bank opens on **Personal**. The collection dropdown lists **Personal**, **A
 
 On numbered HSK collections, place **Practise HSK 1** (using the selected number) at the right of the picker. Keep the action on the same row on narrow phones. Below the Review navigation, pair a muted **HSK 1 practice** label with a lightly outlined **End practice** button. Use the active level number. Keep the button at least 44 px tall and let the row wrap when text is enlarged.
 
-Filter a collection by pinyin or Chinese. Keep matches in the existing list and offer **Clear search** on an empty result. On a populated Personal list, **Review personal words** appears alongside **Add word** and starts review across the whole collection. The main **Review** tab resumes the current prompt. From Review and HSK entries, keep **Save to Personal** beside Back and show **Saved in Personal** once added. Personal and HSK both show eight words per page. Catalogue matches keep their normal sentence. A custom prompt shows one headword with **Show pinyin** below it in a reserved area and **Next** in its usual position. When personal work is done, show **Keep practising HSK**. Retain the existing bamboo milestones and themes.
+Filter a collection by pinyin or Chinese. Keep matches in the existing list and offer **Clear search** on an empty result. On a populated Personal list, **Review personal words** selects due and unseen entries from the whole collection, even while a search is active. **Add word** searches the HSK catalogue. **Edit word** is for previously saved custom entries. The main **Review** tab resumes the current prompt. From Review and HSK entries, keep **Save to Personal** beside Back and show **Saved in Personal** once added. Personal and HSK both show eight words per page. Catalogue matches keep their normal sentence. A custom prompt shows one headword with **Show pinyin** below it in a reserved area and **Next** in its usual position. When personal work is done, show **Keep practising HSK**. Retain the existing bamboo milestones and themes.
 
 ## Layout and type
 
@@ -29,7 +50,7 @@ Filter a collection by pinyin or Chinese. Keep matches in the existing list and 
 
 ## Colour and surfaces
 
-Use the semantic variables in the [stylesheet](../../src/style.css). Light and dark themes use the same roles.
+Use the semantic variables in [foundations.css](../../src/styles/foundations.css). Light and dark themes use the same roles.
 
 | Tokens | Light | Dark | Use |
 | --- | --- | --- | --- |
@@ -48,7 +69,7 @@ Pair the panda mark with 复习 in the study header. Keep the Settings gear in t
 - Hover or focus previews a word’s definition. Click, tap, or press Enter or Space on the word to open its Word Bank entry. The definition shares the sentence’s hover area and opens the same entry when activated. Escape dismisses the preview. Back returns focus to the word, or to the current sentence if another tab has already advanced.
 - Use one moving highlight for a set of related targets. Review allows a small distance-based rebound. The Word Bank moves vertically with a smaller overshoot. Rapid movement should pick up from the visible position. Respect reduced motion with immediate placement, direct theme switching and static milestone decoration.
 
-Keep the bamboo beside the prompt. Place the current count and next goal below the stalks, clear of the definition panel. After 30 display the total alone. Stalks fill from the base, then form a new row above the previous pair. Hide the scrollbar and bring new growth into view within the sidebar so the sentence stays still. Leaves appear at the third and fifth segments. Reduced motion shows the earned segment immediately.
+Keep the bamboo beside the prompt. Place the current count and next goal below the stalks, clear of the definition panel. From 30 onwards display the total alone. Stalks fill from the base, then form a new row above the previous pair. Hide the scrollbar and bring new growth into view within the sidebar so the sentence stays still. Leaves appear at the third and fifth segments. Reduced motion shows the earned segment immediately.
 
 Keep sentence review to one sentence, its definition and **Next**. Put the vocabulary filter in Word Bank.
 
@@ -60,4 +81,4 @@ Place the character rows in one softly edged rounded box below the memory cue or
 
 ## Reviewing future changes
 
-Update this guide when a shared pattern changes. Keep exact timings and scheduling rules in the product specification. Check a one-character entry such as 给 and a multi-character entry such as 复习, with pointer and keyboard, at phone and desktop widths. Check both themes, reduced motion and enough content to scroll.
+Update this guide when a shared pattern changes. Check the [product rules](specification.md) when changing motion or scheduling. Check a one-character entry such as 给 and a multi-character entry such as 复习, with pointer and keyboard, at phone and desktop widths. Check both themes, reduced motion and enough content to scroll.

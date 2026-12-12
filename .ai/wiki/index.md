@@ -4,17 +4,17 @@
 
 | Article | Summary | Updated |
 |---|---|---|
-| [Overview](overview.md) | Product scope, implementation map and current specifications. | 2026-12-12 |
+| [Overview](overview.md) | Study and quiz boundaries, design diagrams and source guides. | 2026-12-12 |
 
 ## Learning
 
 | Article | Summary | Updated |
 |---|---|---|
-| [Review and daily progress](learning/review-and-daily-progress.md) | Prompt selection, lookup effects, scheduling and the upward bamboo count. | 2026-12-12 |
-| [Word Bank](learning/word-bank.md) | Catalogue identities, recordings, personal membership and custom readings. | 2026-12-12 |
+| [Review and daily progress](learning/review-and-daily-progress.md) | Prompt priority, completion views, help, credit and midnight rollover. | 2026-12-12 |
+| [Word Bank](learning/word-bank.md) | Entry keys, shared characters, recordings and linking legacy words. | 2026-12-12 |
 
 ## Platform
 
 | Article | Summary | Updated |
 |---|---|---|
-| [Browser persistence](platform/browser-persistence.md) | Saved progress, catalogue migration, appearance preferences and visit-only operation. | 2026-12-12 |
+| [Browser persistence](platform/browser-persistence.md) | Save precedence, prompt recovery, visit-only study and quiz isolation. | 2026-12-12 |

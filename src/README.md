@@ -2,7 +2,7 @@
 
 ## Overview
 
-The browser entry point assembles daily review, personal word capture, catalogue browsing and milestone screens. The scheduler works with word IDs. The vocabulary and presentation modules resolve those IDs into the Hanzi, pinyin and sentences a learner sees.
+The main page assembles Daily Review, Word Bank and milestone screens. A separate entry point runs the HSK 2 quiz. See [runtime boundaries](../docs/architecture/overview.md#runtime-boundaries) and [editing study content](../docs/architecture/catalogue.md). The scheduler works with word IDs. The vocabulary and presentation modules resolve those IDs into the Hanzi, pinyin and sentences a learner sees.
 
 ## Where to make a change
 
@@ -39,7 +39,7 @@ The browser entry point assembles daily review, personal word capture, catalogue
 ## Invariants
 
 - Level practice takes precedence while active. It uses one level for both target selection and the sentence ceiling. The saved daily prompt stays separate until the learner completes the same target or returns to Daily Review.
-- `reviewPool` includes catalogue entries with a syllabus ID at a selected level. `fresh` selects level 3. Outside explicit level practice, when personal words exist and extra HSK practice is off, `syncProgress` selects only new or due personal words.
+- `reviewPool` filters catalogue keys by level. `fresh` selects level 3. `syncProgress` fills an empty active prompt from the [current pool](../docs/product/specification.md#daily-review-pool). A filter in Word Bank never changes that pool.
 - `advance` awards at most one credit per word per local day. A target lookup sets the next review to tomorrow. Unassisted reviews follow intervals of 3, 7, 14 and 30 days. An early unassisted review retains its existing due date and step. Milestones occur at 10, 15 and 30 distinct words.
 - `saveCustom` renews the active prompt ID when its displayed characters or pinyin change. The word ID and prior lookup survive.
 - `linkCustom` replaces the custom ID in membership and daily credit, deduplicates both, and combines the visit counts when both IDs have history. `completePrompt` checks the prompt ID before advancing, so a stale click cannot complete a newer prompt.
@@ -54,4 +54,4 @@ The browser entry point assembles daily review, personal word capture, catalogue
 
 From the project root, run `npm test` for the catalogue, recordings, scheduler, personal words and progress stack. Run `npm run build` to type-check and bundle the app before running `npm run test:browser` against that build.
 
-Target word looked up, then completed → its next review is due tomorrow and it earns one credit for that day.
+For example, open the target, return to the sentence and press **Next**. Its due date should be tomorrow. The day’s count rises only if this is the first completion of that entry today.

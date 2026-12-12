@@ -1,5 +1,11 @@
 # Wiki log
 
+## [2026-12-12] update | Study flows and recovery
+
+- Connected the overview and learning articles to the design diagrams and catalogue editing guide.
+- Distinguished the three review pools and linked shared characters to separate entry histories.
+- Corrected legacy index recovery and the scope of cross-tab settings using `src/progressStore.ts` and `src/pilot/revisionPilot.ts`.
+
 ## [2026-12-12] update | Level practice and repository layout
 
 - Added the level practice rules and updated links to feature modules, unit tests and current documentation.
